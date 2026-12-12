@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 32">
+  <title>ASCII moth</title>
+  <g font-family="monospace" font-weight="bold" font-size="12" text-anchor="middle" fill="#ffcb93">
+    <text x="21" y="10">\v/</text>
+    <text x="21" y="20">&gt;(*)&lt;</text>
+    <text x="21" y="31">/'\</text>
+  </g>
+</svg>
