@@ -563,6 +563,7 @@ class Suite:
             opts = {'width':390,'height':844,'has_touch':True,'is_mobile':True} if mobile else {}
             with self.page(reduced_motion='reduce', **opts) as page:
                 page.add_init_script("""(() => {
+                  Object.defineProperty(navigator, 'getAutoplayPolicy', { configurable: true, value: () => 'disallowed' });
                   window.keyClicks = [];
                   const start = AudioBufferSourceNode.prototype.start;
                   AudioBufferSourceNode.prototype.start = function(...args) {
@@ -587,7 +588,10 @@ class Suite:
                 expect(sound).to_have_attribute('aria-pressed', 'false')
                 assert not requests
                 toggle = sound.tap if mobile else sound.click
-                toggle()
+                if mobile:
+                    page.touchscreen.tap(280, 200)
+                else:
+                    page.mouse.click(1100, 200)
                 expect(sound).to_have_attribute('aria-pressed', 'true')
                 page.wait_for_function("""() => {
                   const score = document.querySelector('#score');
@@ -739,7 +743,7 @@ class Suite:
                 expect(page).to_have_url(self.url+'#research')
                 page.wait_for_function("Math.abs(document.querySelector('#research').getBoundingClientRect().top) <= 1")
                 expect(canvas).to_have_attribute('data-stage', 'boundary')
-                expect(page.locator('#score')).not_to_have_attribute('src','./audio/kiln.mp3')
+                expect(page.locator('.sound-toggle')).to_be_visible()
                 marks.nth(1).press('Enter')
                 expect(page.locator('#jenkins')).to_have_js_property('open',True)
                 page.keyboard.press('p')
@@ -799,7 +803,7 @@ class Suite:
             ('idle and pointer motion on real canvas pixels, and manual pause', self.living_plate),
             ('compact monospace labels and actual font loading', self.compact_copy),
             ('zoom and pause shortcuts over full-screen artwork', self.zoom),
-            ('opt-in score, loop, cues and mute on mouse, touch and keyboard', self.audio),
+            ('default-on score, gesture unlock, loop, cues and mute on mouse, touch and keyboard', self.audio),
             ('research entry, four deep links, native Home, and keyboard skip', self.anchors),
             ('direct case anchors and legacy bookmark redirects', self.links),
             ('touch evidence and native keyboard disclosure', self.interactions),

@@ -3,7 +3,11 @@
   const button = document.querySelector('.sound-toggle');
   const score = document.querySelector('#score');
   const film = document.querySelector('.sequence');
-  let enabled = false;
+  let enabled = true;
+  let awaitingGesture = true;
+  try {
+    enabled = localStorage.getItem('odyssey-sound') !== 'off';
+  } catch {}
   let playback = 0;
   let context, bus, mixer, clickBuffer;
   let previousCue = -Infinity;
@@ -140,20 +144,24 @@
     context?.suspend().catch(() => {});
   }
 
+  function syncButton() {
+    const active = enabled && !awaitingGesture;
+    button.setAttribute('aria-pressed', String(active));
+    button.title = active ? 'Mute Kiln and sound effects' : 'Play Kiln and sound effects';
+  }
+
   function setEnabled(value) {
     enabled = value;
-    button.setAttribute('aria-pressed', String(enabled));
-    button.title = enabled ? 'Mute Kiln and sound effects' : 'Play Kiln and sound effects';
-    if (enabled) play(true);
+    awaitingGesture = value;
+    try {
+      localStorage.setItem('odyssey-sound', value ? 'on' : 'off');
+    } catch {}
+    syncButton();
+    if (enabled) play(true, true);
     else stop();
   }
 
-  function play(announce = false) {
-    const attempt = ++playback;
-    if (!score.hasAttribute('src')) score.src = score.dataset.source;
-    score.play().catch(() => {
-      if (attempt === playback) setEnabled(false);
-    });
+  function startMixer(attempt, announce) {
     try {
       const AudioEngine = window.AudioContext ?? window.webkitAudioContext;
       if (!context && AudioEngine) {
@@ -177,19 +185,53 @@
     }
   }
 
+  function play(announce = false, gesture = false) {
+    if (!enabled || document.hidden) return;
+    const attempt = ++playback;
+    if (!score.hasAttribute('src')) score.src = score.dataset.source;
+    const promise = score.play();
+    // A gesture must start Web Audio synchronously to preserve browser activation.
+    if (gesture) startMixer(attempt, announce);
+    promise.then(() => {
+      if (attempt !== playback || !enabled) return;
+      awaitingGesture = false;
+      syncButton();
+      if (!gesture) startMixer(attempt, announce);
+    }).catch((error) => {
+      if (attempt !== playback) return;
+      stop();
+      awaitingGesture = true;
+      if (error.name !== 'NotAllowedError') enabled = false;
+      syncButton();
+    });
+  }
+
+  function unlock(event) {
+    if (!enabled || !awaitingGesture || document.hidden || !event.isTrusted || button.contains(event.target)) return;
+    if (event.type === 'keydown' && (event.key === 'Escape' || event.key === 'Tab' || event.ctrlKey || event.metaKey || event.altKey || ['Shift', 'Control', 'Alt', 'Meta'].includes(event.key))) return;
+    play(true, true);
+  }
+
   button.hidden = false;
-  button.addEventListener('click', () => setEnabled(!enabled));
+  syncButton();
+  button.addEventListener('click', () => setEnabled(!enabled || awaitingGesture));
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stop();
-    else if (enabled) play(true);
+    else if (enabled && !awaitingGesture) play();
   });
+  if (enabled) {
+    let policy;
+    try { policy = navigator.getAutoplayPolicy?.(score); } catch {}
+    if (policy !== 'disallowed' && policy !== 'allowed-muted') play();
+  }
+  document.addEventListener('keydown', unlock);
   film.addEventListener('odyssey-mix', (event) => {
     progress = event.detail.progress;
-    if (enabled && !document.hidden && context?.state === 'running') mixer?.(progress, event.detail.time);
+    if (enabled && !awaitingGesture && !document.hidden && context?.state === 'running') mixer?.(progress, event.detail.time);
   });
   // A single click covers mouse, keyboard and completed taps without firing during a swipe.
   document.addEventListener('click', (event) => {
-    if (!enabled || document.hidden || context?.state !== 'running') return;
+    if (!enabled || awaitingGesture || document.hidden || context?.state !== 'running') return;
     const target = event.target.closest('summary, button, a, select, input[type="range"], .film-stage');
     if (!target || target === button) return;
     const now = context.currentTime;
@@ -214,4 +256,5 @@
       strike(1.19, 0.88);
     }
   });
+  document.addEventListener('click', unlock);
 })();
