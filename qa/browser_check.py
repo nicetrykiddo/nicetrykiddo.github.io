@@ -2,7 +2,7 @@
 """Exercise the Odyssey portfolio in Chromium without a frontend server.
 
 Install Playwright and Chromium, then from the repository root run:
-  python portfolio/qa/browser_check.py --shots /tmp/odyssey-film-shots
+  python qa/browser_check.py --shots /tmp/odyssey-film-shots
 Use --executable to select a system Chromium; --axe runs optional WCAG audits.
 """
 import argparse

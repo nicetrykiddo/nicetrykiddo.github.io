@@ -50,7 +50,7 @@ The wide contact shot originally left an expanse of water between two small link
 
 The competition dates link to [Nullcon Goa HackIM](https://ctftime.org/event/3066/), [RITSEC CTF](https://ctftime.org/event/3096/) and [Platypwn](https://ctftime.org/event/3082/). The existing portfolio supplies the ranks and research identifiers. The project controls are local examples. The notes and current-work line are editable drafts.
 
-See [the editing guide](portfolio/README.md) for the file map and the commands to run the browser checks or regenerate the static fallback frames.
+See [the editing guide](../README.md) for the file map and the commands to run the browser checks or regenerate the static fallback frames.
 
 ## 8. Pointer, touch and scroll
 
