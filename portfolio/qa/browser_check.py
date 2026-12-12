@@ -6,6 +6,7 @@ Install Playwright and Chromium, then from the repository root run:
 Use --executable to select a system Chromium; --axe runs optional WCAG audits.
 """
 import argparse
+from io import BytesIO
 from contextlib import contextmanager
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -14,27 +15,20 @@ import shutil
 from threading import Thread
 from urllib.parse import urljoin
 
+from PIL import Image
 from playwright.sync_api import Error, expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-STAGES = ('moth', 'boundary', 'checkpoint', 'arena', 'signature')
-CASES = (('research/gitea.html', 'gitea'), ('projects/contextforge.html', 'contextforge'))
+STAGES = ('moth', 'boundary', 'arena', 'checkpoint', 'signature')
+CASES = (('gitea.html', 'gitea'), ('contextforge.html', 'contextforge'),
+         ('research/gitea.html', 'gitea'), ('projects/contextforge.html', 'contextforge'))
 WIDTHS = (320, 360, 390, 600, 768, 900, 1024, 1280, 1440, 1920)
 CVE_NAMES = ('CVE-2026-148502', 'CVE-2026-117646', 'CVE-2026-109354')
 CANVAS = '#film-canvas'
 
-SAMPLE = """canvas => {
-  const copy = document.createElement('canvas');
-  copy.width = 144; copy.height = 96;
-  const ctx = copy.getContext('2d', {willReadFrequently: true});
-  ctx.drawImage(canvas, 0, 0, copy.width, copy.height);
-  const rgba = ctx.getImageData(0,0,copy.width,copy.height).data;
-  const strength = [];
-  for (let i = 0; i < rgba.length; i += 4) {
-    strength.push(Math.round(Math.max(rgba[i],rgba[i+1],rgba[i+2])*rgba[i+3]/255));
-  }
-  return strength;
-}"""
+def pixels(canvas):
+    with Image.open(BytesIO(canvas.screenshot(timeout=8000))) as image:
+        return image.convert('L').resize((72, 48), Image.Resampling.BOX).tobytes()
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -64,16 +58,17 @@ def serve(url):
             thread.join()
 
 
-def launch(playwright, executable):
+def launch(playwright, executable, hardware):
+    args = ['--use-gl=angle', '--use-angle=gl'] if hardware else ['--enable-unsafe-swiftshader']
     if executable:
-        return playwright.chromium.launch(headless=True, executable_path=str(executable.resolve()))
+        return playwright.chromium.launch(headless=True, executable_path=str(executable.resolve()), args=args)
     try:
-        return playwright.chromium.launch(headless=True)
+        return playwright.chromium.launch(headless=True, args=args)
     except Error:
         for name in ('chromium', 'chromium-browser', 'google-chrome'):
             binary = shutil.which(name)
             if binary:
-                return playwright.chromium.launch(headless=True, executable_path=binary)
+                return playwright.chromium.launch(headless=True, executable_path=binary, args=args)
         raise
 
 
@@ -119,7 +114,7 @@ class Suite:
         page.set_default_timeout(5500)
 
         def ignore(url):
-            return any(url.endswith(suffix) for suffix in allowed)
+            return any(url.split('?')[0].endswith(suffix) for suffix in allowed)
 
         page.on('pageerror', lambda err: self.issues.add(f'JavaScript: {err}'))
         page.on('console', lambda msg: self.issues.add(f'Console: {msg.text}')
@@ -170,65 +165,73 @@ class Suite:
         assert not issues, issues
 
     def scene_point(self, page, stage):
-        beat = page.locator(f'.beat[data-beat="{stage}"]')
-        beat.evaluate("""e=>{const b=e.getBoundingClientRect();
-          scrollTo({top: scrollY+(b.top+b.bottom-innerHeight)/2, behavior:'instant'});
-        }""")
+        page.locator(f'.beat[data-beat="{stage}"]').evaluate("element => element.scrollIntoView()")
         canvas = page.locator(CANVAS)
-        expect(canvas).to_have_attribute('data-stage',stage)
-        settled(page)
+        expect(canvas).to_have_attribute('data-stage', stage)
+        page.wait_for_function("Number(document.querySelector('canvas').dataset.scroll) === scrollY")
         return canvas
 
     def film(self, mobile):
-        width, height = (390,844) if mobile else (1440,900)
-        with self.page(width=width,height=height,has_touch=mobile,is_mobile=mobile) as page:
+        width, height = (390, 844) if mobile else (1440, 900)
+        with self.page(width=width, height=height, has_touch=mobile, is_mobile=mobile) as page:
             page.goto(self.url)
-            canvas=page.locator(CANVAS)
-            expect(canvas).to_have_attribute('data-ready','true')
-            expect(canvas).to_be_visible()
-            beats=page.locator('.beat[data-beat]').evaluate_all('els=>els.map(e=>e.dataset.beat)')
-            assert beats == list(STAGES), beats
+            canvas = page.locator(CANVAS)
+            expect(canvas).to_have_attribute('data-ready', 'true')
+            expect(canvas).to_have_attribute('data-scene', 'expedition')
             no_overflow(page, f'active film at {width}px')
-            frames, progresses = {}, []
-            for i, stage in enumerate(STAGES):
-                self.scene_point(page,stage)
-                field=canvas.bounding_box()
-                assert field and field['width']>0 and field['height']>0, stage
-                progress=float(canvas.get_attribute('data-progress'))
-                assert 0 <= progress <= 1, (stage, progress)
-                frames[stage]=canvas.evaluate(SAMPLE)
-                n=sum(p>28 for p in frames[stage])
-                assert n >= 15 and max(frames[stage]) >= 45, (width, stage, 'empty canvas', n)
-                for previous in STAGES[:i]:
-                    diff=visual_delta(frames[previous], frames[stage])
-                    assert diff >= 70, (width,stage,'canvas indistinguishable from '+previous,diff)
-                progresses.append(progress)
-                self.shot(page,f'film-{width}-{i+1}-{stage}')
-                print(f'  {width}px {stage} scroll={page.evaluate("scrollY"):.0f} '
-                      f'progress={progress:.3f} lit={n}', flush=True)
-            assert progresses == sorted(progresses) and progresses[-1]-progresses[0] > .5, progresses
-            for i in (3,1,0):
-                stage = STAGES[i]
-                self.scene_point(page,stage)
-                back=float(canvas.get_attribute('data-progress'))
-                assert abs(back-progresses[i]) <= .035, ('reverse progress',stage,back,progresses[i])
-                frame=canvas.evaluate(SAMPLE)
-                assert visual_delta(frame,frames[stage]) < max(190, visual_delta(frame,frames[STAGES[-1]])), (
-                    'reverse did not redraw earlier plate',stage)
+            worlds, images = [], []
+            for index, stage in enumerate(STAGES):
+                self.scene_point(page, stage)
+                position = float(canvas.get_attribute('data-camera-z'))
+                frame = pixels(canvas)
+                if images:
+                    assert visual_delta(frame, images[-1]) > 45, (width, stage, 'little scene change')
+                    assert worlds[-1] - position > 7, (width, stage, 'insufficient camera travel')
+                worlds.append(position)
+                images.append(frame)
+                self.shot(page, f'film-{width}-{index + 1}-{stage}')
+            assert worlds[0] - worlds[-1] >= 55
+            for index in (3, 1, 0):
+                stage = STAGES[index]
+                self.scene_point(page, stage)
+                assert abs(float(canvas.get_attribute('data-camera-z')) - worlds[index]) < .07
+                frame = pixels(canvas)
+                assert visual_delta(frame, images[index]) < visual_delta(frame, images[-1])
             if mobile:
-                page.set_viewport_size({'width':320,'height':720})
-                self.scene_point(page,'moth')
-                no_overflow(page,'active film at 320px')
-                page.locator('main a[href="#research"]:visible').first.tap()
-                expect(page).to_have_url(self.url+'#research')
-                expect(canvas).to_have_attribute('data-stage','boundary')
-            else:
-                page.evaluate("scrollTo({top:0,behavior:'instant'})")
-                page.mouse.move(width/2,height/2)
-                page.mouse.wheel(0,700)
-                page.wait_for_function('scrollY > 200')
-                page.mouse.wheel(0,-900)
-                page.wait_for_function('scrollY < 10')
+                page.set_viewport_size({'width': 320, 'height': 720})
+                self.scene_point(page, 'moth')
+                no_overflow(page, 'active film at 320px')
+                page.locator('.opening a[href="#research"]').tap()
+                expect(page).to_have_url(self.url + '#research')
+                expect(canvas).to_have_attribute('data-stage', 'boundary')
+
+    def wheel(self):
+        with self.page() as page:
+            page.goto(self.url)
+            canvas = page.locator(CANVAS)
+            expect(canvas).to_have_attribute('data-ready','true')
+            page.evaluate("""() => {
+              window.positions = [];
+              let frames = 0;
+              const observe = () => {
+                window.positions.push(scrollY);
+                if (++frames < 60) requestAnimationFrame(observe);
+              };
+              requestAnimationFrame(observe);
+            }""")
+            page.mouse.wheel(0, 800)
+            page.wait_for_function('scrollY > 130')
+            page.mouse.wheel(0, -950)
+            page.wait_for_function('scrollY < 3')
+            samples = page.evaluate('window.positions')
+            assert len(set(samples)) >= 4, samples
+            page.mouse.wheel(0, 1250)
+            page.wait_for_function('scrollY > 55')
+            page.locator("main a.route-main").evaluate("link => link.click()")
+            expect(page).to_have_url(self.url+'#research')
+            expect(canvas).to_have_attribute('data-stage', 'boundary')
+            page.wait_for_timeout(260)
+            assert abs(page.locator('#research').bounding_box()['y']) < 5
 
     def links(self):
         with self.page(reduced_motion='reduce') as page:
@@ -243,7 +246,7 @@ class Suite:
                    return b.top < innerHeight && b.bottom > 0;
                 }""",arg=fragment)
                 page.goto(urljoin(self.url,old))
-                expect(page).to_have_url(target)
+                expect(page).to_have_url(urljoin(self.url, 'index.html') + '#' + fragment)
                 expect(page.locator('#'+fragment)).to_be_visible()
             page.goto(self.url)
             ids = page.locator('[id]').evaluate_all('els=>els.map(e=>e.id)')
@@ -260,35 +263,28 @@ class Suite:
     def living_plate(self):
         with self.page() as page:
             page.goto(self.url)
-            canvas=page.locator(CANVAS)
-            expect(canvas).to_have_attribute('data-ready','true')
-            self.scene_point(page,'moth')
-
-            def wait_frames(frames):
-                page.evaluate("""n=>new Promise(done=>{
-                  const next=()=>{if(--n>0) requestAnimationFrame(next);else done()};
-                  requestAnimationFrame(next)
-                })""",frames)
-
-            page.wait_for_load_state()
-            page.wait_for_timeout(1050)
-            first=canvas.evaluate(SAMPLE)
-            wait_frames(18)
-            idle=canvas.evaluate(SAMPLE)
-            assert visual_delta(first,idle) > 4, 'canvas stops moving at idle'
-            page.mouse.move(1070,330)
-            expect(canvas).to_have_attribute('data-scan', 'tracking')
-            wait_frames(25)
-            assert visual_delta(idle,canvas.evaluate(SAMPLE)) > 20, 'tracking did not change the image'
-            page.mouse.move(1435,895)
-            expect(canvas).to_have_attribute('data-scan', 'rest')
-            assert page.evaluate('scrollY') < 10, 'idle/hover moved the page'
+            canvas = self.scene_point(page, 'boundary')
+            start = page.evaluate('scrollY')
+            first = pixels(canvas)
+            page.wait_for_timeout(650)
+            idle = pixels(canvas)
+            assert sum(abs(a - b) for a, b in zip(first, idle)) >= 65
+            page.mouse.move(1290, 240)
+            page.wait_for_timeout(450)
+            assert visual_delta(idle, pixels(canvas)) >= 5
+            assert page.evaluate('scrollY') == start
+            page.keyboard.press('p')
+            frame = canvas.get_attribute('data-frame')
+            page.wait_for_timeout(270)
+            assert canvas.get_attribute('data-frame') == frame
+            page.keyboard.press('p')
+            expect(canvas).not_to_have_attribute('data-frame', frame)
 
     def anchors(self):
         with self.page() as page:
             page.goto(self.url)
             expect(page.locator(CANVAS)).to_have_attribute('data-ready','true')
-            link=page.locator('main a[href="#research"]:visible')
+            link=page.locator('.opening a[href="#research"]:visible')
             expect(link).to_have_count(1)
             link.click()
             expect(page).to_have_url(self.url+'#research')
@@ -316,71 +312,50 @@ class Suite:
             assert page.url.endswith(href)
 
     def interactions(self):
-        with self.page() as page:
-            page.goto(self.url)
-            canvas = page.locator(CANVAS)
-            expect(canvas).to_have_attribute('data-raster', 'ascii')
-            shutter = page.locator('#shutter-toggle')
-            angle = page.locator('#shutter-angle')
-            expect(shutter).to_be_visible()
-            expect(angle).to_be_visible()
-            start = page.evaluate('scrollY')
-            before = canvas.evaluate(SAMPLE)
-            shutter.click()
-            expect(shutter).to_have_attribute('aria-pressed', 'true')
-            expect(canvas).to_have_attribute('data-scan', 'locked')
-            page.mouse.move(4, 2)
-            page.wait_for_function("""start=>scrollY===start &&
-                document.querySelector('#film-canvas').dataset.scan==='locked'
-            """, arg=start)
-            page.wait_for_timeout(320)
-            assert visual_delta(before, canvas.evaluate(SAMPLE)) > 15, 'lock only changed the control'
-
-            angle.focus()
-            page.keyboard.press('Home')
-            expect(canvas).to_have_attribute('data-shutter-angle', '0')
-            page.wait_for_timeout(260)
-            left = canvas.evaluate(SAMPLE)
-            page.keyboard.press('End')
-            expect(canvas).to_have_attribute('data-shutter-angle', '100')
-            page.wait_for_timeout(260)
-            assert visual_delta(left, canvas.evaluate(SAMPLE)) > 15, 'range did not change the ASCII view'
-            assert page.evaluate('scrollY') == start, 'shutter changed page position'
-            shutter.click()
-            expect(shutter).to_have_attribute('aria-pressed', 'false')
-
         with self.page(width=390, height=844, has_touch=True, is_mobile=True) as page:
             page.goto(self.url)
-            slider = page.locator('#shutter-angle')
-            expect(slider).to_be_visible()
-            initial = slider.input_value()
-            box = slider.bounding_box()
-            touch = page.context.new_cdp_session(page)
-            x = box['x'] + box['width']/2
-            y = box['y'] + box['height']/2
-            touch.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x, 'y': y}]})
-            for step in range(1, 12):
-                touch.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': x, 'y': y-step*15}]})
-                page.wait_for_timeout(18)
-            touch.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
-            page.wait_for_function('scrollY > 60')
-            expect(slider).to_have_value(initial)
-            expect(page.locator('#shutter-toggle')).to_have_attribute('aria-pressed', 'false')
-            page.locator('main a[href="#research"]').tap()
+            expect(page.locator('.identity')).to_have_text('nicetrykiddo')
+            expect(page.locator(CANVAS)).to_have_attribute('data-scene', 'expedition')
+            page.locator('.opening a[href="#research"]').tap()
             expect(page).to_have_url(self.url+'#research')
-            expect(page.locator(CANVAS)).to_have_attribute('data-stage', 'boundary')
             card = page.locator('details[data-artifact="gitea"]')
             trigger = card.locator('summary')
             trigger.scroll_into_view_if_needed()
-            start = page.evaluate('scrollY')
             trigger.tap()
             expect(card).to_have_js_property('open', True)
             expect(card.locator('a[href*="GHSA-wxcq-p34j-7cjj"]')).to_be_visible()
-            expect(page.locator(CANVAS)).to_have_attribute('data-artifact', 'gitea')
-            assert page.evaluate('scrollY') == start, 'opening evidence changed page position'
             trigger.press('Space')
             expect(card).to_have_js_property('open', False)
-            expect(page.locator(CANVAS)).to_have_attribute('data-artifact', 'none')
+
+    def steady_type(self):
+        for width, height in ((1440,900), (390,844), (320,568)):
+            with self.page(width=width, height=height) as page:
+                page.goto(self.url)
+                expect(page.locator(CANVAS)).to_have_attribute('data-ready', 'true')
+                targets = page.locator('h1, #research-title, #arena-title, #projects-title')
+                motion_state = """targets => targets.map(element => {
+                  const rect = element.getBoundingClientRect();
+                  const styles = getComputedStyle(element);
+                  return [Math.round(rect.x), Math.round(rect.y + scrollY),
+                    styles.transform, styles.translate, styles.animationName, styles.transitionDuration];
+                })"""
+                first = targets.evaluate_all(motion_state)
+                assert all(state[2:] == ['none', 'none', 'none', '0s'] for state in first)
+                for offset in (.42, .79, 1.0, 1.7, 2.4, 2.8, 1.65, .62):
+                    page.evaluate("offset => scrollTo(0, innerHeight * offset)", offset)
+                    settled(page)
+                    assert targets.evaluate_all(motion_state) == first, (width, offset)
+                page.locator('#research').evaluate('element => element.scrollIntoView()')
+                trigger = page.locator('#exhibit-gitea summary')
+                trigger.click()
+                settled(page)
+                assert targets.evaluate_all(motion_state)[1] == first[1], (width, 'opened advisory')
+                trigger.press('Space')
+                expect(page.locator('#exhibit-gitea')).to_have_js_property('open', False)
+                assert targets.evaluate_all(motion_state)[1] == first[1], (width, 'closed advisory')
+                assert page.locator('.identity').evaluate("""element => element.childNodes.length === 1 &&
+                    getComputedStyle(element).userSelect !== 'none'""")
+                no_overflow(page, f'text at {width}px')
 
     def static(self, no_js):
         with self.page(width=390,height=844,java_script_enabled=not no_js,
@@ -408,6 +383,7 @@ class Suite:
                 expect(beat).to_be_visible()
                 assert beat.inner_text().strip(), stage
             if no_js:
+                expect(page.locator('.sound-toggle')).to_be_hidden()
                 expect(page.locator(CANVAS)).to_have_css('opacity','0')
             page.goto('about:blank')
             page.goto(self.url)
@@ -418,7 +394,7 @@ class Suite:
                     style.visibility!=='hidden'&&style.display!=='none'&&+style.opacity>0
             }"""), 'no visible fallback artwork'
             no_overflow(page,'no-JS' if no_js else 'reduced motion')
-            page.locator('main a[href="#research"]:visible').first.click()
+            page.locator('.opening a[href="#research"]:visible').first.click()
             expect(page).to_have_url(self.url+'#research')
 
     def stills_after_input(self):
@@ -427,55 +403,79 @@ class Suite:
             credit=page.locator('details[data-artifact="gitea"]')
             expect(credit).to_have_js_property('open', True)
             expect(page.locator(CANVAS)).to_have_css('opacity', '0')
-            expect(page.locator('#research .chapter-poster')).to_have_css('display','block')
-            expect(page.locator('#shutter-toggle')).to_be_hidden()
+            expect(page.locator('.stage-poster')).to_have_css('visibility','visible')
             credit.locator('summary').press('Space')
             expect(credit).to_have_js_property('open', False)
             credit.locator('summary').press('Enter')
             expect(credit).to_have_js_property('open', True)
             expect(page.locator(CANVAS)).to_have_css('opacity', '0')
-            expect(page.locator('#research .chapter-poster')).to_have_css('display','block')
+            expect(page.locator('.stage-poster')).to_have_css('visibility','visible')
+            expect(page.locator('.film-stage')).to_have_css('position','sticky')
 
         with self.page(width=390, height=650) as page:
             page.goto(self.url+'#projects')
             expect(page.locator(CANVAS)).to_have_css('opacity', '1')
-            expect(page.locator('#projects .chapter-poster')).to_have_css('display','none')
+            expect(page.locator('.stage-poster')).to_have_css('visibility','hidden')
             page.emulate_media(reduced_motion='reduce')
             expect(page.locator(CANVAS)).to_have_css('opacity', '0')
-            expect(page.locator('#projects .chapter-poster')).to_have_css('display','block')
+            expect(page.locator('.stage-poster')).to_have_css('visibility','visible')
             page.emulate_media(reduced_motion='no-preference')
             expect(page.locator(CANVAS)).to_have_css('opacity', '1')
-            expect(page.locator('#projects .chapter-poster')).to_have_css('display','none')
+            expect(page.locator('.stage-poster')).to_have_css('visibility','hidden')
 
     def missing_renderer(self):
-        for fail in ('script', 'canvas'):
+        for fail in ('script', 'room', 'canvas', 'context-loss'):
             with self.page(width=390, height=650,
-                           allowed=('film.js?v=shutter-5',) if fail=='script' else ()) as page:
+                           allowed=('film.js',) if fail=='script' else
+                                   ('expedition.js',) if fail=='room' else ()) as page:
                 if fail=='script':
                     page.route('**/film.js?*',lambda route: route.abort())
-                else:
+                elif fail=='room':
+                    page.route('**/expedition.js?*',lambda route: route.abort())
+                elif fail == 'canvas':
                     page.add_init_script("HTMLCanvasElement.prototype.getContext = () => null")
-                page.goto(self.url+'#projects')
+                page.goto(self.url+('#projects' if fail=='script' else '#contextforge'))
+                if fail == 'context-loss':
+                    expect(page.locator(CANVAS)).to_have_attribute('data-ready', 'true')
+                    page.locator(CANVAS).evaluate("canvas => canvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()")
                 expect(page.locator(CANVAS)).to_have_css('opacity','0')
-                poster=page.locator('#projects .chapter-poster')
-                expect(poster).to_have_css('display','block')
-                image=poster.evaluate("e=>getComputedStyle(e).backgroundImage")
-                assert 'observatory-checkpoint-portrait.webp' in image
-                assert page.evaluate("""async image=> {
-                    const img=new Image(); img.src=image.slice(5,-2);
-                    try{await img.decode(); return img.naturalWidth>0}catch(_){return false}
-                }""", image), (fail,image)
+                poster=page.locator('.stage-fallback')
+                expect(poster).to_be_visible()
+                assert poster.evaluate("""async img=>{await img.decode();
+                    return img.naturalWidth>0
+                }"""), fail
                 card=page.locator('details[data-artifact="contextforge"]')
-                card.locator('summary').press('Enter')
+                if fail=='script':
+                    card.locator('summary').press('Enter')
                 expect(card).to_have_js_property('open', True)
                 expect(card.get_by_role('link',name='ContextForge Source')).to_be_visible()
 
-    def large_copy(self):
-        for width,height,min_size in [(1440,900,22),(390,650,20),(320,740,20)]:
+    def landscape(self):
+        for width, height in ((568, 320), (720, 450)):
+            with self.page(width=width, height=height, has_touch=True, is_mobile=True) as page:
+                page.goto(self.url)
+                expect(page.locator(CANVAS)).to_have_attribute('data-ready', 'true')
+                for section in ('research', 'arena', 'projects', 'contact'):
+                    page.locator('#' + section).evaluate("el => el.scrollIntoView()")
+                    settled(page)
+                    no_overflow(page, f'{width}px {section} landscape')
+                for item in page.locator('#projects summary').all():
+                    item.tap()
+                    expect(item.locator('..').get_by_role('link').first).to_be_visible()
+
+    def compact_copy(self):
+        for width, height in ((1440,900), (390,650), (320,740)):
             with self.page(width=width,height=height) as page:
                 page.goto(self.url)
                 settled(page)
                 expect(page.get_by_role('heading',name='nicetrykiddo',exact=True)).to_be_visible()
+                expect(page.locator('main button:not(.example button, .landmark), .sound-credit')).to_have_count(0)
+                expect(page.locator('.opening .identity-role')).to_contain_text('Garv')
+                expect(page.locator('.opening .intro')).to_contain_text('Windows and Linux')
+                expect(page.locator('#contact a')).to_have_count(2)
+                team=page.locator('#arena-title a')
+                expect(team).to_have_text('movrax60')
+                expect(team).to_have_css('text-transform','none')
                 assert page.evaluate("""() => [...document.fonts].some(
                     f=>f.family.includes('JetBrains Mono') && f.status==='loaded'
                 )"""), 'self-hosted JetBrains Mono did not load'
@@ -496,22 +496,316 @@ class Suite:
                   return text;
                 }""")
                 assert text, 'missing visible portfolio labels'
-                small=[word for word,size,font in text if size<min_size or 'JetBrains Mono' not in font]
+                small=[word for word,size,font in text if size<15 or 'JetBrains Mono' not in font]
                 assert not small, (width,small)
                 for label in ('the edge','follow the signal','selected builds','team on ctftime'):
                     assert not any(label in word.lower() for word,*_ in text), f'old explanatory copy: {label}'
-                no_overflow(page,f'large mono labels at {width}px')
+                no_overflow(page,f'mono labels at {width}px')
+
+    def zoom(self):
+        with self.page() as page:
+            page.goto(self.url)
+            canvas = page.locator(CANVAS)
+            expect(canvas).to_have_attribute('data-ready', 'true')
+            status = page.locator('[data-zoom-status]')
+            heading = page.locator('h1')
+            original_size = float(heading.evaluate("element => parseFloat(getComputedStyle(element).fontSize)"))
+            original_span = float(canvas.get_attribute('data-view-span'))
+            page.mouse.move(1120, 540)
+            page.keyboard.down('Shift')
+            try:
+                page.mouse.wheel(0, 120)
+                expect(status).to_have_text('Zoom 90 percent')
+                assert page.evaluate('scrollY') == 0
+                page.wait_for_function("initial => Number(document.querySelector('canvas').dataset.viewSpan) > initial", arg=original_span)
+                assert float(heading.evaluate("element => parseFloat(getComputedStyle(element).fontSize)")) < original_size
+                page.mouse.wheel(0, -120)
+                expect(status).to_have_text('Zoom 100 percent')
+            finally:
+                page.keyboard.up('Shift')
+            page.mouse.wheel(0, 650)
+            page.wait_for_function('scrollY > 80')
+            expect(status).to_have_text('Zoom 100 percent')
+            page.keyboard.press('p')
+            held = canvas.get_attribute('data-frame')
+            held_span = float(canvas.get_attribute('data-view-span'))
+            page.keyboard.press('-')
+            expect(status).to_have_text('Zoom 90 percent')
+            assert canvas.get_attribute('data-frame') == held
+            assert float(canvas.get_attribute('data-view-span')) > held_span
+
+        for width, height in ((1440,900), (390,844), (320,568)):
+            with self.page(width=width, height=height, reduced_motion='reduce', has_touch=width < 781) as page:
+                page.goto(self.url + '#research')
+                status = page.locator('[data-zoom-status]')
+                assert page.locator('.view-controls, .zoom-controls').count() == 0
+                expect(page.locator('.motion-toggle')).to_be_hidden()
+                for _ in range(5):
+                    page.keyboard.press('=')
+                expect(status).to_have_text('Zoom 140 percent')
+                no_overflow(page, f'{width}px at 140 percent')
+                poster = page.locator('.film-stage').bounding_box()
+                heading = page.locator('#research-title').bounding_box()
+                assert abs(poster['width'] - width) <= 1 and abs(poster['height'] - height) <= 1
+                assert poster['x'] <= heading['x'] < heading['x'] + heading['width'] <= poster['x'] + poster['width']
+                for _ in range(8):
+                    page.keyboard.press('-')
+                expect(status).to_have_text('Zoom 70 percent')
+                page.keyboard.press('0')
+                expect(status).to_have_text('Zoom 100 percent')
+                assert page.locator('#research-title').evaluate("""element => {
+                  const style = getComputedStyle(element);
+                  return style.animationName === 'none' && style.transitionDuration === '0s' && style.transform === 'none';
+                }""")
+
+    def audio(self):
+        for mobile in (False, True):
+            opts = {'width':390,'height':844,'has_touch':True,'is_mobile':True} if mobile else {}
+            with self.page(reduced_motion='reduce', **opts) as page:
+                page.add_init_script("""(() => {
+                  window.keyClicks = [];
+                  const start = AudioBufferSourceNode.prototype.start;
+                  AudioBufferSourceNode.prototype.start = function(...args) {
+                    if (!this.loop && this.buffer?.duration < .1) {
+                      keyClicks.push(this.buffer.getChannelData(0).some(v => Math.abs(v) > .1));
+                    }
+                    return start.apply(this, args);
+                  };
+                  window.cueNotes = [];
+                  window.finishedNotes = [];
+                  const native = OscillatorNode.prototype.start;
+                  OscillatorNode.prototype.start = function(...args) {
+                    cueNotes.push(this.frequency.value);
+                    this.addEventListener('ended', () => finishedNotes.push(this.frequency.value));
+                    return native.apply(this, args);
+                  };
+                })();""")
+                requests = []
+                page.on('request', lambda req: requests.append(req.url) if req.url.endswith('.mp3') else None)
+                page.goto(self.url)
+                sound = page.get_by_role('button', name='Background music', exact=True)
+                expect(sound).to_have_attribute('aria-pressed', 'false')
+                assert not requests
+                toggle = sound.tap if mobile else sound.click
+                toggle()
+                expect(sound).to_have_attribute('aria-pressed', 'true')
+                page.wait_for_function("""() => {
+                  const score = document.querySelector('#score');
+                  return !score.paused && !score.muted && score.volume === 1 && score.loop && score.currentTime > .12;
+                }""")
+                assert set(requests) == {urljoin(self.url, 'audio/kiln.mp3')}
+                score = page.locator('#score')
+                score.evaluate('audio => { audio.currentTime = audio.duration - .35; }')
+                page.wait_for_function("""() => {
+                  const audio = document.querySelector('#score');
+                  return !audio.paused && audio.currentTime > .03 && audio.currentTime < 1;
+                }""")
+                assert page.evaluate('keyClicks') == [True]
+                if mobile:
+                    page.touchscreen.tap(280, 200)
+                else:
+                    page.mouse.click(1100, 200)
+                assert page.evaluate('keyClicks') == [True, True]
+                page.wait_for_timeout(90)
+                page.locator('main a.route-main').click()
+                page.wait_for_function("finishedNotes.includes(220)")
+                page.locator('#exhibit-gitea summary').press('Enter')
+                page.wait_for_function("finishedNotes.includes(440)")
+                assert page.evaluate('keyClicks') == [True] * 4
+                toggle()
+                expect(sound).to_have_attribute('aria-pressed', 'false')
+                expect(page.locator('#score')).to_have_js_property('paused', True)
+                count = page.evaluate('cueNotes.length')
+                page.locator('#exhibit-gitea summary').press('Enter')
+                assert page.evaluate('cueNotes.length') == count
+                assert page.evaluate('keyClicks.length') == 4
+                sound.press('Enter')
+                expect(score).to_have_js_property('paused', False)
+                sound.press('Space')
+                expect(score).to_have_js_property('paused', True)
+
+    def archive(self):
+        with self.page() as page:
+            page.goto(self.url + '#research')
+            canvas = page.locator(CANVAS)
+            expect(canvas).to_have_attribute('data-stage', 'boundary')
+            for item, angle in (('exhibit-gitea', .628), ('jenkins', 0), ('librenms', -.628)):
+                page.locator('#' + item + ' summary').click()
+                page.wait_for_function("""a => {
+                    const state = document.querySelector('canvas').dataset;
+                    return Number(state.lens) >= .95 && Math.abs(Number(state.angle) - a) < .04;
+                }""", arg=angle)
+                expect(page.locator('#research details[open]')).to_have_count(1)
+                expect(page.locator('#research details[open] a')).to_be_visible()
+            page.locator('#librenms summary').press('Space')
+            page.wait_for_function("Number(document.querySelector('canvas').dataset.lens)<.05")
+            page.locator('.motion-toggle').click()
+            expect(page.locator('.motion-toggle')).to_have_attribute('aria-pressed', 'true')
+            frame=canvas.get_attribute('data-frame')
+            page.locator('.chapters a[href="#contact"]').click()
+            expect(page.locator('.chapters a[href="#contact"]')).to_have_attribute('aria-current','location')
+            assert canvas.get_attribute('data-frame') == frame
+            page.locator('.motion-toggle').click()
+            expect(canvas).to_have_attribute('data-stage','signature')
+            expect(canvas).not_to_have_attribute('data-frame', frame)
+
+    def workshop(self):
+        for width in (320, 390, 1440):
+            with self.page(width=width, height=844, reduced_motion='reduce',
+                           has_touch=width<781, is_mobile=width<781) as page:
+                page.goto(self.url + '#projects')
+                def activate(selector):
+                    target=page.locator(selector)
+                    if width<781:
+                        target.tap()
+                    else:
+                        target.press('Enter')
+                activate('#exhibit-contextforge summary')
+                note='Decide on the next scene.'
+                page.locator('#decision').fill(note)
+                activate('#handoff button')
+                expect(page.locator('#handoff output')).to_have_text('Session 2 · '+note)
+                no_overflow(page, 'session note')
+                activate('#frostbite summary')
+                page.locator('#batch').press('ArrowRight')
+                activate('#counter button')
+                expect(page.locator('#counter output')).to_contain_text('After restart · 05')
+                activate('#counter button')
+                expect(page.locator('#counter output')).to_contain_text('After restart · 09')
+                no_overflow(page, 'restart counter')
+                activate('#luatools summary')
+                page.locator('#folder').select_option('music')
+                expect(page.locator('#paths output')).to_contain_text('~/orbit/music/bells.lua')
+                no_overflow(page, 'path example')
+                activate('.current a')
+                expect(page.locator('#behind')).to_have_js_property('open',True)
+                expect(page.locator('#field-notes')).to_have_js_property('open',False)
+                activate('#field-notes summary')
+                expect(page.locator('#field-notes')).to_have_js_property('open',True)
+                no_overflow(page,'notes')
+                activate('.home')
+                page.wait_for_function('scrollY < 3')
+
+    def landmarks(self):
+        for width, height in ((1440, 900), (390, 844)):
+            mobile = width < 781
+            with self.page(width=width, height=height, has_touch=mobile, is_mobile=mobile) as page:
+                page.goto(self.url)
+                canvas = self.scene_point(page, 'moth')
+                marks = page.locator('.landmark:visible')
+                def activate(point):
+                    point.tap() if mobile else point.click()
+                expect(marks).to_have_count(1)
+                activate(marks.first)
+                page.wait_for_function("Math.abs(document.querySelector('#research').getBoundingClientRect().top) <= 1")
+                expect(marks).to_have_count(3)
+                if not mobile:
+                    page.locator('#librenms summary').hover()
+                    page.wait_for_function("Number(document.querySelector('canvas').dataset.angle)<-.58")
+                    expect(page.locator('#research details[open]')).to_have_count(0)
+                    expect(marks.nth(2).locator('span')).to_have_css('opacity','1')
+                    page.mouse.move(40, 705)
+                    page.wait_for_function("Number(document.querySelector('canvas').dataset.lens)<.05")
+                    marks.nth(0).hover()
+                    expect(page.locator('#exhibit-gitea summary.is-lit')).to_have_count(1)
+                activate(marks.first)
+                expect(page.locator('#exhibit-gitea')).to_have_js_property('open',True)
+                expect(marks.first).to_have_attribute('aria-expanded', 'true')
+                page.wait_for_function("Number(document.querySelector('canvas').dataset.lens)>.95")
+                if not mobile:
+                    # Even at full intensity there must be dark space between characters inside the lens.
+                    with Image.open(BytesIO(canvas.screenshot())) as frame:
+                        patch = frame.convert('L').crop((875,340,1110,560))
+                        assert sum(patch.histogram()[:22]) > patch.width*patch.height*.25
+                self.shot(page, f'archive-active-{width}')
+                activate(marks.nth(2))
+                expect(page.locator('#research details[open]')).to_have_id('librenms')
+                activate(marks.nth(2))
+                expect(page.locator('#research details[open]')).to_have_count(0)
+                self.scene_point(page,'arena')
+                activate(marks.nth(1))
+                expect(marks.nth(1)).to_have_attribute('aria-pressed','true')
+                expect(page.locator('.results .is-lit')).to_contain_text('RITSEC')
+                activate(marks.nth(1))
+                expect(marks.nth(1)).to_have_attribute('aria-pressed','false')
+                self.scene_point(page,'checkpoint')
+                activate(marks.nth(1))
+                expect(page.locator('#frostbite')).to_have_js_property('open',True)
+                activate(page.locator('#counter button'))
+                expect(page.locator('#counter output')).to_contain_text('04')
+                self.scene_point(page,'signature')
+                expect(marks).to_have_count(4)
+                activate(marks.nth(1))
+                expect(page).to_have_url(self.url+'#research')
+                page.wait_for_function("Math.abs(document.querySelector('#research').getBoundingClientRect().top) <= 1")
+                expect(canvas).to_have_attribute('data-stage', 'boundary')
+                expect(page.locator('#score')).not_to_have_attribute('src','./audio/kiln.mp3')
+                marks.nth(1).press('Enter')
+                expect(page.locator('#jenkins')).to_have_js_property('open',True)
+                page.keyboard.press('p')
+                expect(marks).to_have_count(0)
+                no_overflow(page, 'interactive scene')
+
+    def settling(self):
+        with self.page() as page:
+            page.goto(self.url)
+            self.scene_point(page, 'moth')
+            page.mouse.wheel(0, 910)
+            page.wait_for_function('Math.abs(scrollY - 900) < 1')
+            page.mouse.wheel(0, 90)
+            page.wait_for_timeout(1300)
+            assert 973 <= page.evaluate('scrollY') <= 993, 'pulled back while leaving a scene'
+            page.mouse.wheel(0, 370)
+            page.wait_for_timeout(1300)
+            assert 1300 <= page.evaluate('scrollY') <= 1340, 'pulled away from mid-flight'
+            page.mouse.wheel(0, 470)
+            page.wait_for_function('scrollY > 1600')
+            page.mouse.wheel(0, -400)
+            page.wait_for_function('scrollY < 1480')
+            expect(page.locator('.landmark:visible')).to_have_count(0)
+
+        with self.page(width=390,height=844,has_touch=True,is_mobile=True) as page:
+            page.goto(self.url)
+            self.scene_point(page, 'moth')
+            client = page.context.new_cdp_session(page)
+            def touch(event, y=None):
+                client.send('Input.dispatchTouchEvent',{'type':event, 'touchPoints':
+                    [] if y is None else [{'x':180,'y':y}]})
+            # A swipe starting on the gate must remain a scroll gesture.
+            touch('touchStart',260)
+            for y in (240,210,180,150,125,105):
+                touch('touchMove',y)
+            page.wait_for_timeout(230)
+            touch('touchEnd')
+            page.wait_for_function('scrollY > 85')
+            assert page.url == self.url
+            page.evaluate("scrollBy(0, document.querySelector('#research').getBoundingClientRect().top - 244)")
+            touch('touchStart',330)
+            for y in (300,260,220,180,150,130):
+                touch('touchMove',y)
+            page.wait_for_timeout(230)
+            touch('touchEnd')
+            page.wait_for_function("Math.abs(document.querySelector('#research').getBoundingClientRect().top) <= 1")
 
     def run(self):
         groups = [
+            ('interactive ASCII landmarks with hover, taps, navigation and keyboard', self.landmarks),
+            ('gentle scroll settling, escape, reversal and native touch swipe', self.settling),
+            ('archive lens, three pointer positions, visual pause and navigation', self.archive),
+            ('local demos, notes and return to gate on phone and desktop', self.workshop),
             ('single-page layout across 10 widths, zoom reflow, optional 2 WCAG audits', self.layout),
-            ('5 desktop pixel-distinct scenes, reverse, native wheel', lambda: self.film(False)),
-            ('5 mobile pixel-distinct scenes, reverse, 320px touch', lambda: self.film(True)),
-            ('idle and pointer motion on real canvas pixels', self.living_plate),
-            ('large monospace labels, actual font loading, no old copy', self.large_copy),
+            ('continuous desktop observatory, reverse, native wheel', lambda: self.film(False)),
+            ('continuous phone observatory, reverse, 320px touch', lambda: self.film(True)),
+            ('idle and pointer motion on real canvas pixels, and manual pause', self.living_plate),
+            ('compact monospace labels and actual font loading', self.compact_copy),
+            ('zoom and pause shortcuts over full-screen artwork', self.zoom),
+            ('opt-in score, loop, cues and mute on mouse, touch and keyboard', self.audio),
             ('research entry, four deep links, native Home, and keyboard skip', self.anchors),
             ('direct case anchors and legacy bookmark redirects', self.links),
-            ('shutter lock and angle pixels, touch evidence, keyboard close', self.interactions),
+            ('touch evidence and native keyboard disclosure', self.interactions),
+            ('wheel easing, reversal and anchor interrupt', self.wheel),
+            ('untransformed, selectable headings at three widths', self.steady_type),
+            ('short landscape layout and project links on touch', self.landscape),
             ('reduced motion: artwork, credits, primary links', lambda: self.static(False)),
             ('no JavaScript: artwork, credits, primary links', lambda: self.static(True)),
             ('reduced motion remains static after deep links, disclosures and changing the setting', self.stills_after_input),
@@ -530,6 +824,7 @@ def main():
     parser.add_argument('--url',help='home document URL; default serves the checkout on loopback')
     parser.add_argument('--shots',type=Path,help='capture directory outside the published site')
     parser.add_argument('--executable',type=Path,help='use a specified Chromium binary')
+    parser.add_argument('--hardware',action='store_true',help='request desktop OpenGL instead of software fallback')
     parser.add_argument('--axe',type=Path,help='run optional local axe-core/axe.min.js')
     args=parser.parse_args()
     if args.shots:
@@ -537,7 +832,7 @@ def main():
     if args.axe and not args.axe.is_file():
         parser.error('axe script does not exist')
     with serve(args.url) as url, sync_playwright() as p:
-        browser=launch(p,args.executable)
+        browser=launch(p,args.executable,args.hardware)
         try:
             print(f'Chromium {browser.version}; axe={args.axe or "disabled"}',flush=True)
             return Suite(browser,url,args).run()

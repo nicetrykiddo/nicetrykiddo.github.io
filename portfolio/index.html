@@ -1,106 +1,427 @@
 <!doctype html>
 <html lang="en" class="film-document">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#090b0b">
-  <meta name="description" content="Garv, also known as nicetrykiddo. Security research, software projects and competition with movrax60.">
-  <title>nicetrykiddo</title>
-  <link rel="icon" href="./art/mark.svg" type="image/svg+xml">
-  <link rel="preload" href="./fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./film.css?v=shutter-5">
-  <script defer src="./film.js?v=shutter-5"></script>
-</head>
-<body>
-<a class="skip" href="#research">Skip to research</a>
-<main id="top" class="sequence">
-  <div class="film-stage" aria-hidden="true">
-    <div class="stage-grain"></div>
-    <canvas id="film-canvas" width="1200" height="720"></canvas>
-    <picture class="stage-poster">
-      <source media="(max-width: 780px)" srcset="./art/observatory-opening-portrait.webp?v=full-frame-ascii-1" width="390" height="844">
-      <img class="stage-fallback" src="./art/observatory-opening-wide.webp?v=full-frame-ascii-1" alt="" width="1440" height="900" fetchpriority="high">
-    </picture>
-    <div class="stage-vignette"></div>
-  </div>
-  <div class="beats">
-    <section class="beat opening" data-beat="moth" aria-labelledby="hero-title">
-      <div class="beat-inner left">
-        <h1 id="hero-title" class="identity" aria-label="nicetrykiddo"><span>NICETRY</span><span>KIDDO</span></h1>
-        <div class="opening-actions">
-          <a class="route route-main" href="#research">Research</a>
-          <div class="shutter-control" hidden>
-            <button class="route shutter-button" type="button" aria-pressed="false" id="shutter-toggle">Scan</button>
-            <input id="shutter-angle" class="shutter-angle" type="range" min="0" max="100" value="50" aria-label="Shutter angle">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#09090b" />
+    <meta
+      name="description"
+      content="Garv, also known as nicetrykiddo. Security research, software projects and competition with movrax60."
+    />
+    <title>nicetrykiddo</title>
+    <link rel="icon" href="./art/mark.svg?v=2" type="image/svg+xml" />
+    <link rel="preload" href="./fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="./film.css?v=odyssey-9" />
+    <script defer src="./film.js?v=odyssey-8"></script>
+    <script defer src="./sound.js?v=5"></script>
+    <script defer src="./examples.js?v=1"></script>
+  </head>
+  <body>
+    <a class="skip" href="#research">Skip to research</a>
+    <header class="mast">
+      <nav class="chapters" aria-label="Sections">
+        <a class="home" href="#top" aria-label="Back to the gate"
+          ><img width="36" height="32" alt="" src="./art/mark.svg?v=2"
+        /></a>
+        <a href="#research">Research</a>
+        <a href="#arena">CTF</a>
+        <a href="#projects">Projects</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <div class="playback" role="group" aria-label="Playback">
+        <button
+          class="motion-toggle"
+          type="button"
+          aria-label="Pause animation"
+          title="Pause scene"
+          aria-pressed="false"
+          hidden
+        >
+          <span aria-hidden="true"></span>
+        </button>
+        <button
+          class="sound-toggle"
+          type="button"
+          aria-label="Background music"
+          aria-pressed="false"
+          title="Play Kiln and sound effects"
+          hidden
+        >
+          <span aria-hidden="true" class="muted">&lt;|x</span>
+          <span aria-hidden="true" class="playing">&lt;|))</span>
+        </button>
+      </div>
+    </header>
+    <audio id="score" loop preload="none" data-source="./audio/kiln.mp3" hidden></audio>
+    <output class="visually-hidden" aria-live="polite" data-zoom-status></output>
+    <main id="top" class="sequence" tabindex="-1">
+      <div class="film-stage">
+        <canvas id="film-canvas" width="1200" height="720" aria-hidden="true"></canvas>
+        <picture class="stage-poster">
+          <source media="(max-width: 780px)" srcset="./art/stills/phone-0.webp" width="430" height="910" />
+          <img
+            class="stage-fallback"
+            src="./art/stills/wide-0.webp"
+            alt=""
+            width="1440"
+            height="900"
+            fetchpriority="high"
+          />
+        </picture>
+      </div>
+      <div class="beats">
+        <section class="beat opening" data-beat="moth" aria-labelledby="hero-title">
+          <div class="beat-inner left">
+            <h1 id="hero-title" class="identity">nicetrykiddo</h1>
+            <p class="identity-role">Garv · Security researcher · C|PENT</p>
+            <p class="intro">
+              I study computer science at NIIT University and captain movrax60. Lately I’ve been working through
+              Windows and Linux machines on Hack The Box.
+            </p>
+            <div class="opening-actions">
+              <a class="route-main" href="#research">View research</a>
+              <a href="https://nicetrykiddo.github.io/writeups">Writeups</a>
+            </div>
+            <div class="profile">
+              <details id="experience" name="profile">
+                <summary>Experience</summary>
+                <div class="dossier">
+                  <h3>Independent security researcher</h3>
+                  <p class="record">2026 – present</p>
+                  <p>
+                    I review open-source code and report security issues through authorized programs. My reports
+                    include a critical privacy issue at Red Bull and web and API findings at LaunchDarkly.
+                  </p>
+                  <a href="https://app.intigriti.com/profile/nicetrykiddo">Intigriti · Critical Hit</a>
+                  <h3>Tech lead · Sinusoid, NIIT University</h3>
+                  <p class="record">Feb – Nov 2025</p>
+                  <p>
+                    After volunteering in 2024, I led a four-person team running the festival platform for over
+                    10,000 visitors. We used Next.js, Node.js and Firebase. I managed releases, reviewed code and
+                    trained volunteers.
+                  </p>
+                  <p>
+                    I also built SinuScraper, a browser extension for researching sponsors using public
+                    information.
+                  </p>
+                  <a href="https://github.com/nicetrykiddo/sinu-scraper">SinuScraper source</a>
+                </div>
+              </details>
+              <details id="education" name="profile">
+                <summary>Education &amp; certifications</summary>
+                <div class="dossier">
+                  <h3>NIIT University · Neemrana, Rajasthan</h3>
+                  <p>B.Tech in Computer Science and Engineering, expected May 2028.</p>
+                  <h3>Certifications</h3>
+                  <p>C|PENT · EC-Council, August 2026</p>
+                  <p>kWAPTA · Knight Squad Academy</p>
+                  <p>CWAPJ, CRTOM, CCEP · Red Team Leaders</p>
+                  <p>CCSC and CPPS</p>
+                </div>
+              </details>
+              <details id="skills" name="profile">
+                <summary>Skills &amp; tools</summary>
+                <div class="dossier">
+                  <h3>Systems and identity</h3>
+                  <p>Windows, Linux, Active Directory, Kerberos, PowerShell and Bash.</p>
+                  <h3>Application security</h3>
+                  <p>
+                    Source review, web and API testing, authentication and access control. I use Burp Suite and
+                    Postman, and have also worked through mobile, AWS, CI/CD and LLM security labs.
+                  </p>
+                  <h3>Development</h3>
+                  <p>Python, Rust, JavaScript, TypeScript, Java, SQL and Git.</p>
+                </div>
+              </details>
+            </div>
           </div>
-        </div>
+        </section>
+        <section class="beat" id="research" data-beat="boundary" aria-labelledby="research-title" tabindex="-1">
+          <span id="gitea" class="anchor-alias" aria-hidden="true"></span>
+          <div class="beat-inner left">
+            <h2 id="research-title">Research</h2>
+            <p class="section-note">Three published CVEs in open-source software.</p>
+            <ul class="evidence" aria-label="Published vulnerability credits">
+              <li>
+                <details id="exhibit-gitea" name="advisory" data-artifact="gitea">
+                  <summary>Gitea</summary>
+                  <div class="dossier">
+                    <p>Gitea listed private repositories for tokens restricted to public data.</p>
+                    <p class="record">CVE-2026-117646</p>
+                    <a
+                      href="https://github.com/go-gitea/gitea/security/advisories/GHSA-wxcq-p34j-7cjj"
+                      aria-label="Gitea Advisory"
+                      >Advisory</a
+                    >
+                  </div>
+                </details>
+              </li>
+              <li>
+                <details id="jenkins" name="advisory" data-artifact="jenkins">
+                  <summary>Jenkins</summary>
+                  <div class="dossier">
+                    <p>
+                      An unauthenticated request could disrupt the Generic Webhook Trigger plugin. Version 2.5.0
+                      fixed the issue.
+                    </p>
+                    <p class="record">CVE-2026-148502 · <time datetime="2026-12-09">9 Dec 2026</time></p>
+                    <a
+                      href="https://www.jenkins.io/security/advisory/2026-12-09/#SECURITY-4067"
+                      aria-label="Jenkins Advisory"
+                      >Advisory</a
+                    >
+                  </div>
+                </details>
+              </li>
+              <li>
+                <details id="librenms" name="advisory" data-artifact="librenms">
+                  <summary>LibreNMS</summary>
+                  <div class="dossier">
+                    <p>
+                      A path traversal issue in NFSen exposed traffic data for devices outside a user’s
+                      permissions.
+                    </p>
+                    <p class="record">CVE-2026-109354</p>
+                    <a href="https://www.cve.org/CVERecord?id=CVE-2026-109354" aria-label="LibreNMS Advisory"
+                      >Advisory</a
+                    >
+                  </div>
+                </details>
+              </li>
+            </ul>
+          </div>
+        </section>
+        <section class="beat" id="arena" tabindex="-1" data-beat="arena" aria-labelledby="arena-title">
+          <div class="beat-inner left">
+            <h2 id="arena-title">
+              <a href="https://ctftime.org/team/421037" aria-label="movrax60 on CTFtime">movrax60</a>
+            </h2>
+            <table class="results">
+              <caption>
+                Captain · 30+ events · #312 worldwide on CTFtime as of 12 Dec 2026
+              </caption>
+              <tbody>
+                <tr>
+                  <td><time datetime="2026-11">Nov</time></td>
+                  <th scope="row"><a href="https://ctftime.org/event/3082/">Platypwn</a></th>
+                  <td>46th</td>
+                </tr>
+                <tr>
+                  <td><time datetime="2026-04">Apr</time></td>
+                  <th scope="row"><a href="https://ctftime.org/event/3096/">RITSEC CTF</a></th>
+                  <td>22nd</td>
+                </tr>
+                <tr>
+                  <td><time datetime="2026-02">Feb</time></td>
+                  <th scope="row"><a href="https://ctftime.org/event/3066/">Nullcon Goa HackIM</a></th>
+                  <td>10th</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="profile">
+              <details id="finishes" name="competition">
+                <summary>Competition highlights</summary>
+                <div class="dossier">
+                  <h3>Hack The Box</h3>
+                  <p>
+                    Our team placed 7th of 6,744 in Cyber Apocalypse 2026 and 5th of 1,014 in University CTF 2025,
+                    solving all 34 challenges in the latter.
+                  </p>
+                  <p>I placed 8th of 71 solo in Global Ynov Partners 2026, solving 30 of 38 challenges.</p>
+                  <h3>OffSec The Gauntlet · 2026</h3>
+                  <dl class="placements">
+                    <dt>Arctic Howl</dt>
+                    <dd>India #1 · Global #9</dd>
+                    <dt>Vaultfall</dt>
+                    <dd>India #1 · Global #34</dd>
+                    <dt>Dune Phantom</dt>
+                    <dd>India #2 · Global #25</dd>
+                  </dl>
+                  <h3>CSCTF · 2026</h3>
+                  <p>We finished 56th. I scored 17,163 of our 26,281 points (65.3%).</p>
+                  <a href="https://2026.chronos-security.ro/teams/91621">Team results</a>
+                  <h3>Other finishes</h3>
+                  <p>
+                    Top 10 finalist in Indian Army Terrier Cyber Quest 2026. Team finishes include 29th at
+                    scriptCTF and 44th at KalmarCTF.
+                  </p>
+                  <a href="https://ctftime.org/user/247876">My CTFtime profile</a>
+                </div>
+              </details>
+              <details id="labs" name="competition">
+                <summary>Hack The Box &amp; TryHackMe</summary>
+                <div class="dossier">
+                  <h3>Windows and Linux labs</h3>
+                  <p>
+                    I completed the Dante and Zephyr Pro Labs and the P.O.O. Mini Pro Lab. My recent practice
+                    focuses on Windows, Active Directory and Linux.
+                  </p>
+                  <p class="record">Profile stats · 12 Dec 2026</p>
+                  <p>
+                    Hack The Box Master, level 73. I completed 97 machines and 37 challenges. In Season 12 I
+                    reached Holo tier, ranked 249th and collected 18 of 18 flags.
+                  </p>
+                  <a href="https://app.hackthebox.com/users/2573110">Hack The Box profile</a>
+                  <p>
+                    TryHackMe top 2%, LEGEND rank. I completed Advent of Cyber 2025 and reached Sapphire league.
+                  </p>
+                  <a href="https://tryhackme.com/p/nicetrykiddo">TryHackMe profile</a>
+                </div>
+              </details>
+            </div>
+          </div>
+        </section>
+        <section class="beat" id="projects" tabindex="-1" data-beat="checkpoint" aria-labelledby="projects-title">
+          <span id="contextforge" class="anchor-alias" aria-hidden="true"></span>
+          <div class="beat-inner left">
+            <h2 id="projects-title">Projects</h2>
+            <ul class="evidence" aria-label="Project source links">
+              <li>
+                <details id="exhibit-contextforge" name="source" data-artifact="contextforge">
+                  <summary>ContextForge</summary>
+                  <div class="dossier">
+                    <p>
+                      A local Python CLI that saves task checkpoints and searchable evidence so an agent can resume
+                      work across sessions.
+                    </p>
+                    <form class="example" id="handoff" hidden>
+                      <label for="decision">Demo · Project note</label>
+                      <input
+                        id="decision"
+                        name="decision"
+                        value="Keep the music off by default."
+                        maxlength="90"
+                        required
+                      />
+                      <button type="submit">Open next session</button>
+                      <output aria-live="polite"></output>
+                    </form>
+                    <a href="https://github.com/nicetrykiddo/contextforge" aria-label="ContextForge Source"
+                      >Source</a
+                    >
+                  </div>
+                </details>
+              </li>
+              <li>
+                <details id="frostbite" name="source" data-artifact="frostbite">
+                  <summary>FROSTBite</summary>
+                  <div class="dossier">
+                    <p>
+                      I studied how to keep a one-time signing value (a nonce) from being issued twice in FROST
+                      threshold signatures.
+                    </p>
+                    <p>
+                      In tests with 16 concurrent workers, only one received the nonce. A separate record blocked
+                      reuse after a local rollback. Restoring both records could still allow reuse.
+                    </p>
+                    <p class="record">Python · Rust · SQLite · 2-of-3 Ed25519 signing</p>
+                    <div class="example" id="counter" hidden>
+                      <label for="batch">Simplified demo · Reserve a batch</label>
+                      <div class="row">
+                        <input type="range" min="1" max="9" value="3" id="batch" /><span data-batch>3</span>
+                      </div>
+                      <button type="button">Save and restart</button>
+                      <output aria-live="polite">Next item · 01</output>
+                    </div>
+                    <a href="https://github.com/nicetrykiddo/FrostBite" aria-label="FrostBite Source">Source</a>
+                  </div>
+                </details>
+              </li>
+              <li>
+                <details id="luatools" name="source" data-artifact="luatools">
+                  <summary>LuaToolsLinux</summary>
+                  <div class="dossier">
+                    <p>
+                      A Linux desktop integration for Steam. I maintain the overlay, dependency setup, session
+                      handling and tests using C#, .NET and JavaScript.
+                    </p>
+                    <div class="example" id="paths" hidden>
+                      <label for="folder">Demo · Sample folder</label>
+                      <select id="folder">
+                        <option value="scenes">Scenes</option>
+                        <option value="shaders">Shaders</option>
+                        <option value="music">Music</option>
+                      </select>
+                      <output aria-live="polite"></output>
+                    </div>
+                    <a href="https://github.com/nicetrykiddo/LuaToolsLinux" aria-label="LuaToolsLinux Source"
+                      >Source</a
+                    >
+                  </div>
+                </details>
+              </li>
+            </ul>
+            <details id="more-projects" name="source">
+              <summary>More projects</summary>
+              <div class="dossier">
+                <h3>Blue · Go</h3>
+                <p>A Telegram and Discord bot that keeps CTF schedules, participants and reminders in sync.</p>
+                <a href="https://github.com/nicetrykiddo/blue">Blue source</a>
+                <h3>LiveWall · Rust and GTK</h3>
+                <p>
+                  A Linux wallpaper player for local videos and web pages on X11 and supported Wayland compositors.
+                </p>
+                <a href="https://github.com/nicetrykiddo/livewall-rs">LiveWall source</a>
+                <h3>Abstruse v9 · Python</h3>
+                <p>I wrote CTF challenges and helped build and test the event’s submission system.</p>
+                <h3>nxs · Python</h3>
+                <p>
+                  A command-line tool for documenting credential capabilities across ten protocols. Published as
+                  nxsctl on PyPI.
+                </p>
+              </div>
+            </details>
+            <p class="current">Currently building <a href="#behind">this observatory</a>.</p>
+          </div>
+        </section>
+        <section
+          class="beat closing"
+          id="contact"
+          tabindex="-1"
+          data-beat="signature"
+          aria-labelledby="contact-title"
+        >
+          <div class="beat-inner left">
+            <h2 id="contact-title" class="visually-hidden">Contact</h2>
+            <ul class="contact">
+              <li><a href="https://github.com/nicetrykiddo">GitHub</a></li>
+              <li><a href="https://www.linkedin.com/in/nicetrykiddo/">LinkedIn</a></li>
+            </ul>
+            <div class="notes">
+              <details id="field-notes" name="notes" open>
+                <summary>Field notes</summary>
+                <div class="dossier">
+                  <h3>Getting through the gate</h3>
+                  <p>
+                    From the bridge, you can see the brass ring through the arch. I used that sightline to set the
+                    first camera position.
+                  </p>
+                  <h3>Drawing with type</h3>
+                  <p>
+                    A single bright dot can disappear between letters. Giving the moth a faint glow keeps it
+                    visible when its wings fold.
+                  </p>
+                </div>
+              </details>
+              <details id="behind" name="notes">
+                <summary>Behind this site</summary>
+                <div class="dossier">
+                  <p>
+                    Three.js draws the landscape. A shader samples the light in each cell and picks a letter to
+                    print there.
+                  </p>
+                  <p>
+                    Tap the marks on the ring to open research entries, or the gears to try a project. The lights
+                    on the map take you back to each stop.
+                  </p>
+                  <p class="record">P pauses · + / − zoom · 0 resets</p>
+                </div>
+              </details>
+            </div>
+          </div>
+        </section>
       </div>
-    </section>
-    <section class="beat" id="research" data-beat="boundary" aria-labelledby="research-title" tabindex="-1">
-      <div class="chapter-poster" aria-hidden="true"></div>
-      <span id="gitea" class="anchor-alias" aria-hidden="true"></span>
-      <div class="beat-inner left">
-        <h2 id="research-title">Research</h2>
-        <ul class="evidence" aria-label="Published vulnerability credits">
-          <li><details id="exhibit-gitea" name="advisory" data-artifact="gitea">
-              <summary>Gitea</summary>
-              <div class="dossier"><p>CVE-2026-117646</p><a href="https://github.com/go-gitea/gitea/security/advisories/GHSA-wxcq-p34j-7cjj" aria-label="Gitea Advisory">Advisory</a></div>
-            </details></li>
-          <li><details id="jenkins" name="advisory" data-artifact="jenkins">
-              <summary>Jenkins</summary>
-              <div class="dossier"><p>CVE-2026-148502</p><a href="https://www.jenkins.io/security/advisory/2026-12-09/#SECURITY-4067" aria-label="Jenkins Advisory">Advisory</a></div>
-            </details></li>
-          <li><details id="librenms" name="advisory" data-artifact="librenms">
-              <summary>LibreNMS</summary>
-              <div class="dossier"><p>CVE-2026-109354</p><a href="https://www.cve.org/CVERecord?id=CVE-2026-109354" aria-label="LibreNMS Advisory">Advisory</a></div>
-            </details></li>
-        </ul>
-      </div>
-    </section>
-    <section class="beat" id="projects" data-beat="checkpoint" aria-labelledby="projects-title">
-      <div class="chapter-poster" aria-hidden="true"></div>
-      <span id="contextforge" class="anchor-alias" aria-hidden="true"></span>
-      <div class="beat-inner right">
-        <h2 id="projects-title">Projects</h2>
-        <ul class="evidence" aria-label="Project source links">
-          <li><details id="exhibit-contextforge" name="source" data-artifact="contextforge">
-              <summary>ContextForge</summary>
-              <div class="dossier"><p>Session memory</p><a href="https://github.com/nicetrykiddo/contextforge" aria-label="ContextForge Source">Source</a></div>
-            </details></li>
-          <li><details id="frostbite" name="source" data-artifact="frostbite">
-              <summary>FrostBite</summary>
-              <div class="dossier"><p>Crash-safe nonces</p><a href="https://github.com/nicetrykiddo/FrostBite" aria-label="FrostBite Source">Source</a></div>
-            </details></li>
-          <li><details id="luatools" name="source" data-artifact="luatools">
-              <summary>LuaToolsLinux</summary>
-              <div class="dossier"><p>Native Linux port</p><a href="https://github.com/nicetrykiddo/LuaToolsLinux" aria-label="LuaToolsLinux Source">Source</a></div>
-            </details></li>
-        </ul>
-      </div>
-    </section>
-    <section class="beat" id="arena" data-beat="arena" aria-labelledby="arena-title">
-      <div class="chapter-poster" aria-hidden="true"></div>
-      <div class="beat-inner left">
-        <h2 id="arena-title"><a href="https://ctftime.org/team/421037" aria-label="movrax60 on CTFtime">movrax60</a></h2>
-        <table class="results" aria-label="Selected movrax60 team placements"><tbody>
-          <tr><th scope="row">Nullcon Goa HackIM</th><td>10th</td></tr>
-          <tr><th scope="row">RITSEC CTF</th><td>22nd</td></tr>
-          <tr><th scope="row">Platypwn</th><td>46th</td></tr>
-        </tbody></table>
-      </div>
-    </section>
-    <section class="beat closing" id="contact" data-beat="signature" aria-labelledby="contact-title">
-      <div class="chapter-poster" aria-hidden="true"></div>
-      <div class="beat-inner left">
-        <h2 id="contact-title" class="visually-hidden">Contact</h2>
-        <ul class="contact">
-          <li><a href="https://github.com/nicetrykiddo">GitHub</a></li>
-          <li><a href="https://www.linkedin.com/in/nicetrykiddo/">LinkedIn</a></li>
-        </ul>
-      </div>
-    </section>
-  </div>
-</main>
-</body>
+    </main>
+  </body>
 </html>
