@@ -14,19 +14,19 @@ Visit [the gate](http://127.0.0.1:43721/) or go straight to [the archive](http:/
 
 ## Editing the portfolio
 
-The page copy, public links and demo labels live in [index.html](index.html). Both résumé links open [Garv-Resume.pdf](Garv-Resume.pdf), a public one-page copy without a personal email, phone number or credential IDs. Keep each section's ID and its matching navigation link when editing. The Gitea and ContextForge redirects preserve existing bookmarks.
+The page copy and public links live in [index.html](index.html). Both résumé links open [Garv-Resume.pdf](Garv-Resume.pdf), a public one-page copy without a personal email, phone number or credential IDs. Keep each section's ID and its matching navigation link when editing. The Gitea and ContextForge redirects preserve existing bookmarks.
 
 | Area | What to change |
 | --- | --- |
 | Research | Each item pairs a disclosure with a direct advisory link. The link works while the disclosure is closed. |
 | Competitions | Edit the three individual and team highlights under `#arena`. Additional results, labs and profiles are in `#finishes` and `#labs`. |
-| Projects | The three gears open siNUsoid, FROSTBite and nxs. Additional projects, including the other two demos, are under More projects. [examples.js](examples.js) simulates a handoff, a saved counter and a sample path conversion in this tab. It never runs the repositories or sends input to a server. |
+| Projects | The three gears open siNUsoid, FROSTBite and nxs. More projects contains the remaining descriptions and links. |
 | Current work | Change `.current` and its destination as work changes. |
 | Notes | Replace the two draft observations under `#field-notes` and the technical explanation under `#behind`. Both start collapsed. |
 
 ## Scene
 
-[film.js](film.js) measures page sections, tracks open entries and advances the camera with native document scroll and Lenis. Extra reading space from an expanded example holds the current shot. The navigation stays usable while paused. The five visited positions are kept in memory until the page is reloaded.
+[film.js](film.js) measures page sections, tracks open entries and advances the camera with native document scroll and Lenis. Extra reading space from an expanded entry holds the current shot. The navigation stays usable while paused. The five visited positions are kept in memory until the page is reloaded.
 
 [glide.js](glide.js) gently settles near a chapter after wheel input or native touch momentum. The range is 12% of the scene height, up to 126 pixels. Pointer navigation follows the camera path, and keyboard navigation uses ordinary anchors.
 
@@ -52,4 +52,4 @@ The QA scripts use Python, Playwright, Pillow and Chromium. They start a tempora
 python3 -B qa/browser_check.py --executable /path/to/chromium --shots /tmp/odyssey-shots
 ```
 
-The suite checks desktop and phone framing, reverse travel, direct links, keyboard navigation, zoom, audio, ASCII coverage in the active lens, hover and touch targets, magnetic settling, native swipes, sample interactions, layout, reduced motion, and renderer failures. Use `--hardware` for desktop OpenGL or `--axe /path/to/axe.min.js` to include automated accessibility checks.
+The suite checks desktop and phone framing, reverse travel, direct links, keyboard navigation, zoom, audio, ASCII coverage in the active lens, hover and touch targets, magnetic settling, native swipes, project links, layout, reduced motion, and renderer failures. Use `--hardware` for desktop OpenGL or `--axe /path/to/axe.min.js` to include automated accessibility checks.

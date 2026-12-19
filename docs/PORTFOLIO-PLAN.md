@@ -46,7 +46,7 @@ Use a neutral section title such as “Competitions” so the individual results
 
 ### Projects · show what Garv contributed
 
-1. **FROSTBite** · “Sixteen workers tried to reserve the same signing nonce. Only one succeeded.” Pair the test result with the rollback limitation already described on the site. Replace the simplified counter with a compact, clearly labeled record of the test once the output is available.
+1. **FROSTBite** · “Sixteen workers tried to reserve the same signing nonce. Only one succeeded.” Pair the test result with the rollback limitation already described on the site. Link to the source alongside the result.
 2. **nxs** · A published Python package for authorized assessments across ten protocols. Show the package name and Garv’s role as author. Link the published package record.
 3. **Abstruse v9** · Show the organizer’s side of a CTF. Garv wrote challenges and tested submission handling on the Python backend. Keep the later Abstruse competition win in the results history.
 
@@ -55,7 +55,7 @@ Keep ContextForge, LuaToolsLinux, Blue and LiveWall in More projects with their 
 ## Implementation order and checks
 
 1. **First visit.** Revise the opening, public résumé and contact links, then correct co-reporting attribution. Use a public copy of the one-pager with personal phone and credential IDs omitted. Use LinkedIn for contact until a public email is chosen. Verify all three primary actions directly from the first screen.
-2. **Review the work.** Rewrite the visible rows, then update the ring, fires and gear bindings in the same change. Match controls by stable IDs so reordering entries preserves the connection to the art. Check old Gitea and ContextForge bookmarks, open entries and browser Back. Keep demonstrations available only where they accurately illustrate the project.
+2. **Review the work.** Rewrite the visible rows, then update the ring, fires and gear bindings in the same change. Match controls by stable IDs so reordering entries preserves the connection to the art. Check old Gitea and ContextForge bookmarks, open entries and browser Back. Keep the project entries free of simulated controls.
 3. **Polish and verify.** Keep all visuals ASCII, gentle scroll settling, optional audio and motion controls. Check keyboard, touch, reduced motion and fallback rendering. Test 320, 390, 1440 and 1919 px widths. Verify every visible claim and external destination. Date changing stats and distinguish personal scores from team results.
 4. **Reader check.** After ten seconds on the landing screen, ask someone what role Garv fits and which two things he has done. In the next minute they should be able to find one credited advisory, one project result and the contact route without discovering an animation trick.
 

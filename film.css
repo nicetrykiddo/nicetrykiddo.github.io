@@ -443,8 +443,7 @@ h2 {
   margin: 0;
   font-size: 1.12em;
 }
-.primary:is(:active, .is-lit),
-.example button:active {
+.primary:is(:active, .is-lit) {
   transform: scale(0.98);
   background: #ffe1b9;
 }
@@ -596,66 +595,11 @@ details[open] > .dossier {
 .current a {
   color: var(--paper);
 }
-button,
-input,
-select {
+button {
   font: inherit;
   color: inherit;
   letter-spacing: inherit;
-}
-button,
-select {
   cursor: pointer;
-}
-.example {
-  margin: 0.75rem 0;
-  display: grid;
-  justify-items: start;
-  gap: 0.5rem;
-}
-.example label {
-  color: var(--soft);
-}
-.example :is(input:not([type='range']), select, .row) {
-  width: 100%;
-  min-width: 0;
-  min-height: 44px;
-  border: 1px solid var(--rule);
-  background: #0a0c17e8;
-  font-size: max(16px, 1em);
-  padding: 0.38em 0.62em;
-  border-radius: 3px;
-}
-.row {
-  display: flex;
-  align-items: center;
-  gap: 0.85em;
-}
-.row input {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-  accent-color: var(--accent);
-}
-.example button {
-  color: var(--ink);
-  background: #f4d2a8;
-  padding: 0.4em 0.91em;
-  min-height: 44px;
-  border: 0;
-  border-radius: 3px;
-}
-.example button:active {
-  background: #fff;
-}
-.example output {
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-  max-width: 100%;
-  color: var(--paper);
-}
-.example output:empty {
-  display: none;
 }
 .playback {
   position: fixed;
@@ -751,9 +695,6 @@ select {
   .credit:hover,
   .dossier a:hover {
     color: #fff;
-  }
-  .example button:hover {
-    background: #ffe7c8;
   }
 }
 @media (max-width: 1050px) {

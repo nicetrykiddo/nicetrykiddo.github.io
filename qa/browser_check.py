@@ -471,7 +471,7 @@ class Suite:
                 page.goto(self.url)
                 settled(page)
                 expect(page.get_by_role('heading',name='Garv',exact=True)).to_be_visible()
-                expect(page.locator('main button:not(.example button, .landmark), .sound-credit')).to_have_count(0)
+                expect(page.locator('main button:not(.landmark), .sound-credit')).to_have_count(0)
                 expect(page.locator('.opening .identity-role')).to_contain_text('Offensive security')
                 expect(page.locator('.opening .intro')).to_contain_text('three published CVEs')
                 expect(page.locator('.opening .intro')).to_contain_text('10,000')
@@ -666,25 +666,16 @@ class Suite:
                         target.tap()
                     else:
                         target.press('Enter')
-                activate('#more-projects > summary')
-                activate('#exhibit-contextforge summary')
-                note='Decide on the next scene.'
-                page.locator('#decision').fill(note)
-                activate('#handoff button')
-                expect(page.locator('#handoff output')).to_have_text('Session 2 · '+note)
-                no_overflow(page, 'session note')
-                activate('#frostbite summary')
-                page.locator('#batch').press('ArrowRight')
-                activate('#counter button')
-                expect(page.locator('#counter output')).to_contain_text('After restart · 05')
-                activate('#counter button')
-                expect(page.locator('#counter output')).to_contain_text('After restart · 09')
-                no_overflow(page, 'restart counter')
-                activate('#more-projects > summary')
-                activate('#luatools summary')
-                page.locator('#folder').select_option('music')
-                expect(page.locator('#paths output')).to_contain_text('~/orbit/music/bells.lua')
-                no_overflow(page, 'path example')
+                expect(page.locator('#projects :is(form, input, select, button, output, .example)')).to_have_count(0)
+                for project, repo in (('frostbite', 'FrostBite'), ('exhibit-contextforge', 'contextforge'),
+                                      ('luatools', 'LuaToolsLinux')):
+                    if project == 'exhibit-contextforge':
+                        activate('#more-projects > summary')
+                    activate(f'#{project} summary')
+                    source = page.locator(f'#{project} a')
+                    expect(source).to_be_visible()
+                    expect(source).to_have_attribute('href', f'https://github.com/nicetrykiddo/{repo}')
+                    no_overflow(page, project)
                 activate('.current a')
                 expect(page.locator('#behind')).to_have_js_property('open',True)
                 expect(page.locator('#field-notes')).to_have_js_property('open',False)
@@ -739,8 +730,9 @@ class Suite:
                 self.scene_point(page,'checkpoint')
                 activate(marks.nth(1))
                 expect(page.locator('#frostbite')).to_have_js_property('open',True)
-                activate(page.locator('#counter button'))
-                expect(page.locator('#counter output')).to_contain_text('04')
+                expect(page.locator('#frostbite a')).to_be_visible()
+                activate(marks.nth(1))
+                expect(page.locator('#frostbite')).to_have_js_property('open',False)
                 self.scene_point(page,'signature')
                 expect(marks).to_have_count(4)
                 activate(marks.nth(1))
@@ -800,7 +792,7 @@ class Suite:
             ('interactive ASCII landmarks with hover, taps, navigation and keyboard', self.landmarks),
             ('gentle scroll settling, escape, reversal and native touch swipe', self.settling),
             ('archive lens, three pointer positions, visual pause and navigation', self.archive),
-            ('local demos, notes and return to gate on phone and desktop', self.workshop),
+            ('project links, notes and return to gate on phone and desktop', self.workshop),
             ('single-page layout across 10 widths, zoom reflow, optional 2 WCAG audits', self.layout),
             ('continuous desktop observatory, reverse, native wheel', lambda: self.film(False)),
             ('continuous phone observatory, reverse, 320px touch', lambda: self.film(True)),

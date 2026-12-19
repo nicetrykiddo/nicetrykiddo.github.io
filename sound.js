@@ -212,7 +212,7 @@
   // A single click covers mouse, keyboard and completed taps without firing during a swipe.
   document.addEventListener('click', (event) => {
     if (!enabled || awaitingGesture || document.hidden || context?.state !== 'running') return;
-    const target = event.target.closest('summary, button, a, select, input[type="range"], .film-stage');
+    const target = event.target.closest('summary, button, a, .film-stage');
     if (!target || target === button) return;
     const now = context.currentTime;
     if (now - previousCue < 0.045) return;

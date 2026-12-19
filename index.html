@@ -61,10 +61,9 @@
     <link rel="preload" href="./fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="./film.css?v=odyssey-10" />
+    <link rel="stylesheet" href="./film.css?v=odyssey-11" />
     <script defer src="./film.js?v=odyssey-11"></script>
-    <script defer src="./sound.js?v=8"></script>
-    <script defer src="./examples.js?v=1"></script>
+    <script defer src="./sound.js?v=9"></script>
   </head>
   <body>
     <a class="skip" href="#research">Skip to research</a>
@@ -396,14 +395,6 @@
                       reuse after a local rollback. Restoring both records could still allow reuse.
                     </p>
                     <p class="record">Python · Rust · SQLite · 2-of-3 Ed25519 signing</p>
-                    <div class="example" id="counter" hidden>
-                      <label for="batch">Simplified demo · Reserve a batch</label>
-                      <div class="row">
-                        <input type="range" min="1" max="9" value="3" id="batch" /><span data-batch>3</span>
-                      </div>
-                      <button type="button">Save and restart</button>
-                      <output aria-live="polite">Next item · 01</output>
-                    </div>
                     <a href="https://github.com/nicetrykiddo/FrostBite" aria-label="FrostBite Source">Source</a>
                   </div>
                 </details>
@@ -445,18 +436,6 @@
                       A local Python CLI that saves task checkpoints and searchable evidence so an agent can resume
                       work across sessions.
                     </p>
-                    <form class="example" id="handoff" hidden>
-                      <label for="decision">Demo · Project note</label>
-                      <input
-                        id="decision"
-                        name="decision"
-                        value="Check the new moonlight on mobile."
-                        maxlength="90"
-                        required
-                      />
-                      <button type="submit">Open next session</button>
-                      <output aria-live="polite"></output>
-                    </form>
                     <a href="https://github.com/nicetrykiddo/contextforge" aria-label="ContextForge Source"
                       >Source</a
                     >
@@ -469,15 +448,6 @@
                       A Linux desktop integration for Steam. I maintain the overlay, dependency setup, session
                       handling and tests using C#, .NET and JavaScript.
                     </p>
-                    <div class="example" id="paths" hidden>
-                      <label for="folder">Demo · Sample folder</label>
-                      <select id="folder">
-                        <option value="scenes">Scenes</option>
-                        <option value="shaders">Shaders</option>
-                        <option value="music">Music</option>
-                      </select>
-                      <output aria-live="polite"></output>
-                    </div>
                     <a href="https://github.com/nicetrykiddo/LuaToolsLinux" aria-label="LuaToolsLinux Source"
                       >Source</a
                     >

@@ -8,14 +8,14 @@ Use a moonlit blue palette, the ASCII moth mark, Newsreader headings, DM Sans bo
 
 ## 2. Block the camera before adding detail
 
-The existing five locations share a fixed diagonal angle and nearly identical scale. Use one perspective camera and a continuous sequence of position and aim keyframes. Derive travel from the measured distance between actual sections. Opening a long example may grow a section. Hold that chapter's composition while reading. The exact same scroll position should give the same framing when travelling backwards.
+The existing five locations share a fixed diagonal angle and nearly identical scale. Use one perspective camera and a continuous sequence of position and aim keyframes. Derive travel from the measured distance between actual sections. Opening a long entry may grow a section. Hold that chapter's composition while reading. The exact same scroll position should give the same framing when travelling backwards.
 
 | Stop | Shot and set | Interaction | Acceptance check |
 | --- | --- | --- | --- |
 | Gate | Start close to a weathered arch and a warm lantern against a moonlit horizon. Drop to the path and pass under the arch on the way to the archive. | The moth follows the pointer or a touch. Selecting the mark in the arch travels to Research. | The gate reads as a silhouette at phone size. No wall crosses the lens. |
 | Research | Move into a cylindrical reading room. Use shelves, fragments of columns, brass rings and a suspended instrument as the focus. | Hovering a dial mark or an entry aims the hand and brightens the characters within the dial. Selecting either opens the same entry. | Switch directly between all three entries. Confirm that the pointer moves, the ASCII light stays on the dial, and the advisory is available immediately. |
 | Arena | Rise over the causeway to show a sunken arena, concentric tiers, pennants, and a firelit central disc. | Selecting a fire opens its result. The team name links to the existing team record. | The angle and silhouette visibly differ from the archive. Verify rank and event associations with and without motion. |
-| Workshop | Approach the machinery from the side. Use meshing wheels, shafts and warm light. | Selecting a gear opens siNUsoid, FROSTBite or nxs. The remaining projects are grouped in More projects. | All three examples work locally on touch and keyboard. Real source links remain next to the examples. |
+| Workshop | Approach the machinery from the side. Use meshing wheels, shafts and warm light. | Selecting a gear opens siNUsoid, FROSTBite or nxs. The remaining projects are grouped in More projects. | Each entry opens by touch and keyboard and shows a source or package link. |
 | Summit | Pass the dish and pull the camera up to look back along the entire route. | The four labeled map lights link back to the earlier sections. The final reading area contains contact and a short account of the build. | The route fits the frame and reads in both orientations. Direct navigation to Contact still works. |
 
 ## 3. Build the world in layers
@@ -29,8 +29,8 @@ The existing five locations share a fixed diagonal angle and nearly identical sc
 
 - Keep the supplied research identifiers and public links. Reuse known topic labels from the workspace. Add dates where supported and leave unknown dates open for editing. No invented disclosures.
 - Separate individual and team results and show three highlights from the 2026 season. Add short field notes about the actual design and build. Add a current project note that is easy to replace.
-- Use clearly labelled, self-contained examples. ContextForge demonstrates a saved decision across two sessions. FrostBite illustrates a counter surviving a simulated restart. LuaToolsLinux shows an example file transformation or workflow. Do not upload input, execute pasted scripts, or imply the examples run the real applications.
-- Keep the text and public URLs in index.html. Use separate small scripts for the examples and sound so they still work without graphics. Explain how the scene, character printing, and soundtrack work in an optional section at the end.
+- Keep project descriptions and source links together. Omit simulated controls.
+- Keep the text and public URLs in index.html. Keep sound independent of the graphics renderer. Explain how the scene, character printing, and soundtrack work in an optional section at the end.
 
 ## 5. Score and resilience
 
@@ -41,14 +41,14 @@ Retain native anchors, Shift + wheel, + / −, 0 and P. Provide a visible motion
 ## 6. Review and delivery
 
 - Compare all five shots, the flight between them, the archive highlight and the ending on desktop and phone. Adjust camera, geometry, contrast, and wrapping based on actual captures.
-- Check all four section shortcuts and old bookmarks, forward and reverse travel, touch, keyboard, expanded rows, demo behavior, pause, zoom, muted sound, playback, loop, reduced motion, and failed WebGL. Check narrow layouts down to 320 px and short landscape screens.
-- Keep the deployable directory static. Update the readme and browser checks, identify demo material, provide a working local preview and report any limitations. Do not publish externally.
+- Check all four section shortcuts and old bookmarks, forward and reverse travel, touch, keyboard, expanded rows, project links, pause, zoom, muted sound, playback, loop, reduced motion, and failed WebGL. Check narrow layouts down to 320 px and short landscape screens.
+- Keep the deployable directory static. Update the readme and browser checks, provide a working local preview and report any limitations. Do not publish externally.
 
 ## 7. Adjustments after the first preview
 
 The wide contact shot originally left an expanse of water between two small links and the island. At 1919 × 962, the revised camera looks across the route diagonally. The gate appears near the middle of the frame and the dish fills the lower right. Field notes open beside the route by default. For phones the camera moves behind the island, and the playback controls share the header so the expanded text remains clear.
 
-The competition dates link to [Nullcon Goa HackIM](https://ctftime.org/event/3066/), [RITSEC CTF](https://ctftime.org/event/3096/) and [Platypwn](https://ctftime.org/event/3082/). The existing portfolio supplies the ranks and research identifiers. The project controls are local examples. The notes and current-work line are editable drafts.
+The competition dates link to [Nullcon Goa HackIM](https://ctftime.org/event/3066/), [RITSEC CTF](https://ctftime.org/event/3096/) and [Platypwn](https://ctftime.org/event/3082/). The existing portfolio supplies the ranks and research identifiers. The notes and current-work line are editable drafts.
 
 See [the editing guide](../README.md) for the file map and the commands to run the browser checks or regenerate the static fallback frames.
 
