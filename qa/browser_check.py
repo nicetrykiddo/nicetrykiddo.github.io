@@ -446,6 +446,7 @@ class Suite:
                 }"""), fail
                 card=page.locator('details[data-artifact="contextforge"]')
                 if fail=='script':
+                    page.locator('#more-projects > summary').press('Enter')
                     card.locator('summary').press('Enter')
                 expect(card).to_have_js_property('open', True)
                 expect(card.get_by_role('link',name='ContextForge Source')).to_be_visible()
@@ -459,7 +460,7 @@ class Suite:
                     page.locator('#' + section).evaluate("el => el.scrollIntoView()")
                     settled(page)
                     no_overflow(page, f'{width}px {section} landscape')
-                for item in page.locator('#projects summary').all():
+                for item in page.locator('#projects .evidence summary').all():
                     item.tap()
                     expect(item.locator('..').get_by_role('link').first).to_be_visible()
 
@@ -471,12 +472,12 @@ class Suite:
                 expect(page.get_by_role('heading',name='nicetrykiddo',exact=True)).to_be_visible()
                 expect(page.locator('main button:not(.landmark), .sound-credit')).to_have_count(0)
                 expect(page.locator('.opening .identity-role')).to_contain_text('Garv')
-                expect(page.locator('.opening .intro')).to_contain_text('Windows and Linux')
-                expect(page.locator('#contact a')).to_have_count(2)
-                expect(page.locator('#arena-title')).to_have_text('HTB CTF')
-                expect(page.locator('.results caption')).to_have_text('119 flags · 48,100 points · 7 events')
-                expect(page.locator('.results th')).to_have_text(['Cloud', 'Sherlocks', 'Web'])
-                expect(page.locator('.results td')).to_have_text(['41 flags', '15 flags', '12 flags'])
+                expect(page.locator('.opening .intro')).to_contain_text('web and API security')
+                expect(page.locator('#contact a')).to_have_count(4)
+                expect(page.locator('#arena-title')).to_have_text('Competitions')
+                expect(page.locator('#htb-ctf-stats')).to_contain_text('119 flags and 48,100 points across seven events')
+                expect(page.locator('.results th')).to_have_text(['OffSec Gauntlet', 'HTB Global Ynov', 'THM Love at First Breach'])
+                expect(page.locator('.results td')).to_have_text(['#1 India twice', '8th solo', '10th solo'])
                 assert page.evaluate("""() => [...document.fonts].some(
                     f=>f.family.includes('JetBrains Mono') && f.status==='loaded'
                 )"""), 'self-hosted JetBrains Mono did not load'
@@ -659,6 +660,8 @@ class Suite:
                 expect(page.locator('#projects :is(form, input, select, button, output, .example)')).to_have_count(0)
                 for project, repo in (('frostbite', 'FrostBite'), ('exhibit-contextforge', 'contextforge'),
                                       ('luatools', 'LuaToolsLinux')):
+                    if project == 'exhibit-contextforge':
+                        activate('#more-projects > summary')
                     activate(f'#{project} summary')
                     source = page.locator(f'#{project} a')
                     expect(source).to_be_visible()
@@ -666,8 +669,8 @@ class Suite:
                     no_overflow(page, project)
                 expect(page.locator('#field-notes, #behind, a[href="#behind"], .availability')).to_have_count(0)
                 activate('#finishes summary')
-                expect(page.locator('#finishes')).to_contain_text('Love at First Breach 2026')
-                expect(page.locator('#finishes')).to_contain_text('10th competing solo')
+                expect(page.locator('#finishes')).to_contain_text('Love at First Breach')
+                expect(page.locator('#love-at-first-breach')).to_contain_text('10th solo')
                 no_overflow(page,'competition highlights')
                 activate('.home')
                 page.wait_for_function('scrollY < 3')
@@ -711,8 +714,8 @@ class Suite:
                 self.scene_point(page,'arena')
                 activate(marks.nth(1))
                 expect(marks.nth(1)).to_have_attribute('aria-pressed','true')
-                expect(page.locator('.results .is-lit')).to_contain_text('Sherlocks')
-                expect(marks.nth(1)).to_have_attribute('aria-label','Sherlocks · 15 flags')
+                expect(page.locator('.results .is-lit')).to_contain_text('HTB Global Ynov')
+                expect(marks.nth(1)).to_have_attribute('aria-label','HTB Global Ynov · 8th solo')
                 activate(marks.nth(1))
                 expect(marks.nth(1)).to_have_attribute('aria-pressed','false')
                 self.scene_point(page,'checkpoint')

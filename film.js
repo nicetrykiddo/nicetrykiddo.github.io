@@ -8,9 +8,11 @@
       artifactCards.find((card) => card.dataset.artifact === id) ||
       document.getElementById(id)?.closest('details');
     if (linked) {
+      const archive = linked.parentElement.closest('details');
+      if (archive) archive.open = true;
       linked.open = true;
       if (linked.matches('[data-artifact]')) {
-        requestAnimationFrame(() => linked.closest('.beat').scrollIntoView());
+        requestAnimationFrame(() => (archive ? linked : linked.closest('.beat')).scrollIntoView());
       }
     }
   }
@@ -53,7 +55,7 @@
   const audioUpdate = new CustomEvent('odyssey-mix', { detail: audio });
   function reportProgress(progress) {
     const current = Math.round(progress);
-    if ((failed || reduced.matches) && poster.dataset.chapter !== String(current)) {
+    if ((failed || reduced.matches || (suspended && !world)) && poster.dataset.chapter !== String(current)) {
       poster.dataset.chapter = String(current);
       mobilePoster.srcset = './art/stills/phone-' + current + '.webp?v=3';
       poster.src = './art/stills/wide-' + current + '.webp?v=3';
@@ -74,6 +76,9 @@
   const root = document.documentElement;
   let world, worldModule, landmarks, lenis, lenisModule, glide, disconnectScroll, frame;
   let suspended = false;
+  try {
+    suspended = localStorage.getItem('odyssey-motion') === 'paused';
+  } catch {}
   let failed = false;
   let starting = false;
   let visible = true;
@@ -278,7 +283,7 @@
   function motionPreference() {
     root.toggleAttribute('data-film-paused', suspended);
     if (motion) {
-      motion.hidden = reduced.matches || !world || failed;
+      motion.hidden = reduced.matches || (!world && !suspended) || failed;
       motion.setAttribute('aria-pressed', String(suspended));
       motion.title = suspended ? 'Resume scene' : 'Pause scene';
     }
@@ -310,12 +315,17 @@
       (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]'))
     )
       return;
-    if (event.key === '+' || event.key === '=') setZoom(zoom + 10);
+    if (event.key === '[' || event.key === ']') {
+      if (needsLayout) measure();
+      const direction = event.key === ']' ? 1 : -1;
+      const chapter = Math.round(progressAt(scrollY));
+      const destination = nav[chapter + direction];
+      if (destination) location.hash = destination.hash;
+    } else if (event.key === '+' || event.key === '=') setZoom(zoom + 10);
     else if (event.key === '-' || event.key === '_') setZoom(zoom - 10);
     else if (event.key === '0') setZoom(100);
-    else if (event.key.toLowerCase() === 'p' && !event.repeat && world && !failed && !reduced.matches) {
-      suspended = !suspended;
-      motionPreference();
+    else if (event.key.toLowerCase() === 'p' && !event.repeat && (world || suspended) && !failed && !reduced.matches) {
+      toggleMotion();
     } else return;
     event.preventDefault();
   });
@@ -346,10 +356,14 @@
     pulse.y = 1 - (event.clientY - sceneTop) / height;
     pulse.age = 0;
   });
-  motion?.addEventListener('click', () => {
+  function toggleMotion() {
     suspended = !suspended;
+    try {
+      localStorage.setItem('odyssey-motion', suspended ? 'paused' : 'playing');
+    } catch {}
     motionPreference();
-  });
+  }
+  motion?.addEventListener('click', toggleMotion);
   function staticPosition() {
     if (!failed && !suspended && !reduced.matches) return;
     if (needsLayout) measure();
@@ -400,5 +414,5 @@
   });
   observer.observe(stage);
   readSelection();
-  start();
+  motionPreference();
 })();

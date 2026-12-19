@@ -734,3 +734,18 @@ button {
     font-size: calc(var(--magnification) * clamp(1.6rem, 7vw, 2.35rem));
   }
 }
+
+#writing {
+  scroll-margin-top: 7rem;
+}
+
+.writing-list {
+  display: grid;
+  gap: 0.9rem;
+  margin: 0.9rem 0;
+}
+
+.writing-list .record {
+  font-size: var(--small);
+  color: var(--soft);
+}
