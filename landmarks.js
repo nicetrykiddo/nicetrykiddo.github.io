@@ -82,13 +82,15 @@ export function createLandmarks(stage, cases, projects, nav) {
 
   function update(progress, world, width, height, pastStop) {
     const chapter = Math.round(progress);
-    // On phones the text scrolls over a held camera shot while a long entry is open.
-    const reading = width <= 780 || height <= 500 ? pastStop / height : 0;
-    const gap = Math.max(reading, Math.abs(progress - chapter));
-    // During the fly-through the next set of controls would be over the departing scene.
-    change(gap < 0.105 ? chapter : -1);
+    // Keep the markers legible near each stop, then fade them during the fly-through.
+    const travelGap = Math.abs(progress - chapter);
+    const travelOpacity = (0.25 - travelGap) / 0.09;
+    // On small screens the text can scroll over a stationary camera after a stop.
+    const readingOpacity = width <= 780 || height <= 500 ? (0.32 - pastStop / height) / 0.12 : 1;
+    const opacity = Math.min(1, travelOpacity, readingOpacity);
+    change(opacity > 0 ? chapter : -1);
     if (active < 0) return;
-    layer.style.opacity = String(Math.min(1, (0.105 - gap) / 0.065));
+    layer.style.opacity = String(opacity);
     const points = groups[active];
     const selected = points.find((point) => point.card?.open) || pinned;
     const lit = points.includes(preview) ? preview : selected;

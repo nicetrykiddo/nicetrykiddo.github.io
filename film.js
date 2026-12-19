@@ -264,7 +264,7 @@
       [worldModule, lenisModule, controls, glide] = await Promise.all([
         import('./expedition.js?v=odyssey-8'),
         import('./vendor/lenis.min.js').catch(() => undefined),
-        import('./landmarks.js?v=odyssey-13'),
+        import('./landmarks.js?v=odyssey-15'),
         import('./glide.js?v=odyssey-8'),
       ]);
       if (failed || suspended || reduced.matches) return;
