@@ -74,11 +74,12 @@ export function printMaterial(atlas, clock, storm) {
       lamp: { value: new THREE.Vector3() },
       light: { value: new THREE.Vector3() },
       pulse: { value: new THREE.Vector3(0, 0, 1) },
+      touchPulse: { value: 0 },
     },
     vertexShader: `varying vec2 sampleUV;
       void main() { sampleUV=uv; gl_Position=vec4(position.xy,0.,1.); }`,
     fragmentShader: `uniform sampler2D frame,glyphs;
-      uniform float count,time,weather,storm,overview;
+      uniform float count,time,weather,storm,overview,touchPulse;
       uniform vec2 size,cell;
       uniform vec3 lens,lamp,light,pulse;
       varying vec2 sampleUV;
@@ -116,8 +117,22 @@ export function printMaterial(atlas, clock, storm) {
         float glow = (1.-smoothstep(.012,.135,d))*light.z;
         float distanceToTap = length((center-pulse.xy)*ratio);
         float wave = (1.-smoothstep(.0,.019,abs(distanceToTap-.24*pulse.z))) * (1.-pulse.z);
+        float echo = 0.;
+        if (touchPulse > .5 && pulse.z < 1.) {
+          float age = pulse.z;
+          float reach = min(.22,.43*ratio.x);
+          float radius = reach*(1.-pow(1.-age,2.));
+          float band = mix(.008,.026,age);
+          wave = (1.-smoothstep(0.,band,abs(distanceToTap-radius)))
+                * smoothstep(0.,.11,age)*pow(1.-age,1.8)*.62;
+          float follow = clamp((age-.14)/.86,0.,1.);
+          float innerRadius = .74*reach*(1.-pow(1.-follow,2.));
+          echo = (1.-smoothstep(0.,.025,abs(distanceToTap-innerRadius)))
+               * smoothstep(.14,.31,age)*pow(1.-follow,2.)*.18;
+        }
         scene *= 1. + focus*.56 + glow*.5;
         scene += vec3(.004,.009,.017)*focus + vec3(1.,.5,.17)*(.14*glow+.82*wave+.95*ring);
+        scene += vec3(.46,.55,.68)*echo;
 
         float value = dot(scene,vec3(.23,.61,.16));
         float index = floor(clamp(sqrt(value)*18.6+(grain-.5)*1.25+.36,0.,count-1.));

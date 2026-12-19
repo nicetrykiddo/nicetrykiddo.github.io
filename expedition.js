@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.min.js';
 
-import { addSky, printMaterial } from './atmosphere.js?v=odyssey-8';
+import { addSky, printMaterial } from './atmosphere.js?v=odyssey-16';
 import { inhabitants } from './flight.js?v=odyssey-8';
 
 const { lerp, smoothstep } = THREE.MathUtils;
@@ -822,8 +822,9 @@ export function createExpedition(canvas, context) {
     camera.aspect = aspect;
     camera.fov = lerp(47 + 26 * narrow, lerp(49, 39, wide) + 16 * narrow, far);
     camera.zoom = magnification;
-    aim.x += pointer.x * 0.3;
-    aim.y += pointer.y * 0.27;
+    const parallax = pointer.parallax ?? 1;
+    aim.x += pointer.x * 0.3 * parallax;
+    aim.y += pointer.y * 0.27 * parallax;
     camera.lookAt(aim);
     camera.updateProjectionMatrix();
     camera.projectionMatrix.elements[8] = -offset;
@@ -835,6 +836,7 @@ export function createExpedition(canvas, context) {
     if (state.light) {
       u.light.value.set(state.light.x, state.light.y, state.light.power);
       u.pulse.value.set(state.pulse.x, state.pulse.y, state.pulse.age);
+      u.touchPulse.value = state.pulse.touch ? 1 : 0;
     }
     world.particleScale.value = Math.max(0.64, previousQuality) * (1 - 0.86 * far);
     u.overview.value = far;

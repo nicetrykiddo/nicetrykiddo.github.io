@@ -32,10 +32,10 @@
     previousWheel = -Infinity;
   const sections = [...document.querySelectorAll('.beat')];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const pointer = { x: 0, y: 0, pull: 0 };
+  const pointer = { x: 0, y: 0, pull: 0, parallax: 1 };
   const desired = { x: 0, y: 0 };
   const light = { x: 0, y: 0, power: 0 };
-  const pulse = { x: 0, y: 0, age: 1 };
+  const pulse = { x: 0, y: 0, age: 1, touch: false };
   const state = { angle: 0, lens: 0, gear: 0, visits: new Set(), fires: [0, 0, 0], light, pulse };
   let lightUntil = 0;
   const cases = artifactCards.filter((item) => item.getAttribute('name') === 'advisory');
@@ -149,12 +149,18 @@
     }
 
     const speed = 1 - Math.exp(-Math.min(64, elapsed) / 112);
-    const illuminated = now < lightUntil ? 1 : 0;
-    pointer.x += (desired.x * illuminated - pointer.x) * speed;
-    pointer.y += (desired.y * illuminated - pointer.y) * speed;
-    pointer.pull += (illuminated - pointer.pull) * speed * 0.53;
-    light.power += (illuminated - light.power) * Math.min(1, speed * (illuminated ? 2.3 : 0.68));
-    pulse.age = Math.min(1, pulse.age + elapsed / 810);
+    pulse.age = Math.min(1, pulse.age + elapsed / (pulse.touch ? 1050 : 810));
+    const tap = pulse.touch ? (1 - pulse.age) ** 1.6 : 0;
+    const hovering = now < lightUntil;
+    const aim = hovering || tap > 0 ? 1 : 0;
+    const parallax = pulse.touch && !hovering ? tap * 0.28 : 1;
+    const pull = hovering ? 1 : tap * 0.72;
+    const glow = hovering ? 1 : tap * 0.66;
+    pointer.x += (desired.x * aim - pointer.x) * speed;
+    pointer.y += (desired.y * aim - pointer.y) * speed;
+    pointer.parallax += (parallax - pointer.parallax) * speed;
+    pointer.pull += (pull - pointer.pull) * speed * 0.53;
+    light.power += (glow - light.power) * Math.min(1, speed * (glow > light.power ? 2.3 : 0.68));
     clock += Math.min(elapsed, 92) / 1000;
     const entry = landmarks.index(1, selection);
     const project = landmarks.index(3, machine);
@@ -262,7 +268,7 @@
       }
       let controls;
       [worldModule, lenisModule, controls, glide] = await Promise.all([
-        import('./expedition.js?v=odyssey-8'),
+        import('./expedition.js?v=odyssey-16'),
         import('./vendor/lenis.min.js').catch(() => undefined),
         import('./landmarks.js?v=odyssey-15'),
         import('./glide.js?v=odyssey-8'),
@@ -331,30 +337,41 @@
   });
   addEventListener('hashchange', () => lenis?.reset());
   addEventListener('popstate', () => lenis?.reset());
-  function illuminate(event) {
-    if (!event.isPrimary || suspended || reduced.matches || failed || !world) return;
+  function pointLight(event) {
     light.x = (event.clientX - sceneLeft) / width;
     light.y = 1 - (event.clientY - sceneTop) / height;
     desired.x = light.x * 2 - 1;
     desired.y = light.y * 2 - 1;
+  }
+  function illuminate(event) {
+    if (!event.isPrimary || event.pointerType === 'touch' || suspended || reduced.matches || failed || !world) return;
+    pointLight(event);
     lightUntil = Infinity;
   }
   stage.addEventListener('pointerdown', illuminate, { passive: true });
   stage.addEventListener('pointermove', illuminate, { passive: true });
-  stage.addEventListener('pointerup', (event) => {
-    if (event.pointerType !== 'mouse') lightUntil = performance.now() + 650;
-  });
   stage.addEventListener('pointerleave', (event) => {
     if (event.pointerType !== 'touch') lightUntil = 0;
   });
   stage.addEventListener('pointercancel', () => {
     lightUntil = 0;
+    // Fade an earlier tap more quickly once the browser takes over a swipe.
+    if (pulse.touch) pulse.age = Math.max(pulse.age, 0.65);
   });
+  const coarsePointer = matchMedia('(pointer: coarse)');
   stage.addEventListener('click', (event) => {
     if (!event.detail || suspended || reduced.matches || failed || !world) return;
+    // A completed tap gives feedback. Touch movement is left to native scrolling.
+    pulse.touch = event.pointerType
+      ? event.pointerType === 'touch'
+      : (event.sourceCapabilities?.firesTouchEvents ?? coarsePointer.matches);
     pulse.x = (event.clientX - sceneLeft) / width;
     pulse.y = 1 - (event.clientY - sceneTop) / height;
     pulse.age = 0;
+    if (pulse.touch) {
+      lightUntil = 0;
+      pointLight(event);
+    }
   });
   function toggleMotion() {
     suspended = !suspended;
