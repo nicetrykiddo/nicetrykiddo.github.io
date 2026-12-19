@@ -473,9 +473,10 @@ class Suite:
                 expect(page.locator('.opening .identity-role')).to_contain_text('Garv')
                 expect(page.locator('.opening .intro')).to_contain_text('Windows and Linux')
                 expect(page.locator('#contact a')).to_have_count(2)
-                team=page.locator('#arena-title a')
-                expect(team).to_have_text('movrax60')
-                expect(team).to_have_css('text-transform','none')
+                expect(page.locator('#arena-title')).to_have_text('HTB CTF')
+                expect(page.locator('.results caption')).to_have_text('119 flags · 48,100 points · 7 events')
+                expect(page.locator('.results th')).to_have_text(['Cloud', 'Sherlocks', 'Web'])
+                expect(page.locator('.results td')).to_have_text(['41 flags', '15 flags', '12 flags'])
                 assert page.evaluate("""() => [...document.fonts].some(
                     f=>f.family.includes('JetBrains Mono') && f.status==='loaded'
                 )"""), 'self-hosted JetBrains Mono did not load'
@@ -710,7 +711,8 @@ class Suite:
                 self.scene_point(page,'arena')
                 activate(marks.nth(1))
                 expect(marks.nth(1)).to_have_attribute('aria-pressed','true')
-                expect(page.locator('.results .is-lit')).to_contain_text('RITSEC')
+                expect(page.locator('.results .is-lit')).to_contain_text('Sherlocks')
+                expect(marks.nth(1)).to_have_attribute('aria-label','Sherlocks · 15 flags')
                 activate(marks.nth(1))
                 expect(marks.nth(1)).to_have_attribute('aria-pressed','false')
                 self.scene_point(page,'checkpoint')

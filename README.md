@@ -19,7 +19,7 @@ The page copy and public links live in [index.html](index.html). The résumé li
 | Area | What to change |
 | --- | --- |
 | Research | Expand an entry to see its advisory link. |
-| Competitions | Edit the three team results under `#arena`. Additional results, labs and profiles are in `#finishes` and `#labs`. |
+| Competitions | Update the personal HTB CTF totals and three most played categories under `#arena`. Additional results, labs and profiles are in `#finishes` and `#labs`. |
 | Projects | The three gears open ContextForge, FROSTBite and LuaToolsLinux. More projects contains the remaining descriptions and links. |
 
 ## Scene
@@ -28,7 +28,7 @@ The page copy and public links live in [index.html](index.html). The résumé li
 
 [glide.js](glide.js) gently settles near a chapter after wheel input or native touch momentum. The range is 12% of the scene height, up to 126 pixels. Pointer navigation follows the camera path, and keyboard navigation uses ordinary anchors.
 
-[landmarks.js](landmarks.js) projects the interactive marks into a fixed layer. The gate leads to Research, the three marks around the ring open entries, the arena fires highlight results, and the gears open the featured projects. The final four labels navigate back up the page. Hover or focus previews an item. Touch and click select it. The controls follow document order.
+[landmarks.js](landmarks.js) projects the interactive marks into a fixed layer. The gate leads to Research, the three marks around the ring open entries, the arena fires highlight categories, and the gears open the featured projects. The final four labels navigate back up the page. Hover or focus previews an item. Touch and click select it. The controls follow document order.
 
 [expedition.js](expedition.js) constructs a shared Three.js world. The `travel` and `sight` splines control camera position and aim. Intermediate points frame the arch, the rise above the books, the approach to the workshop, and the dish before the view widens. The last camera position adapts to the viewport. On wide screens the route runs diagonally beside the contact links. On a phone the route runs down the screen above the links.
 

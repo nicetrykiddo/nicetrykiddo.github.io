@@ -244,7 +244,7 @@ section:focus {
 }
 .landmarks[data-chapter='4'] .landmark.is-lit span,
 summary.is-lit,
-.results .is-lit a,
+.results .is-lit th,
 .chapters a.is-lit {
   color: var(--accent);
 }
@@ -489,15 +489,10 @@ details[open] summary::after {
 }
 .results td,
 .results th {
+  height: 51px;
   padding: 0.1rem 0;
   text-align: left;
   font-weight: 400;
-}
-.results td:first-child {
-  width: 17%;
-  color: var(--soft);
-  font-size: var(--small);
-  padding-right: 0.55em;
 }
 .results td:last-child {
   color: var(--accent);
@@ -516,12 +511,6 @@ details[open] summary::after {
   top: 50%;
   transform: translateY(-50%);
   color: var(--accent);
-}
-.results a {
-  display: flex;
-  min-height: 48px;
-  align-items: center;
-  text-decoration: none;
 }
 button {
   font: inherit;

@@ -52,7 +52,7 @@ export function createLandmarks(stage, cases, projects, nav) {
   }
 
   function result(row) {
-    const point = mark(row.querySelector('a').textContent + ' · ' + row.lastElementChild.textContent, row);
+    const point = mark(row.cells[0].textContent + ' · ' + row.cells[1].textContent, row);
     point.el.addEventListener('click', () => {
       pinned = pinned === point ? null : point;
     });

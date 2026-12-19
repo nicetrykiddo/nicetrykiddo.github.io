@@ -14,7 +14,7 @@ The existing five locations share a fixed diagonal angle and nearly identical sc
 | --- | --- | --- | --- |
 | Gate | Start close to a weathered arch and a warm lantern against a moonlit horizon. Drop to the path and pass under the arch on the way to the archive. | The moth follows the pointer or a touch. Selecting the mark in the arch travels to Research. | The gate reads as a silhouette at phone size. No wall crosses the lens. |
 | Research | Move into a cylindrical reading room. Use shelves, fragments of columns, brass rings and a suspended instrument as the focus. | Hovering a dial mark or an entry aims the hand and brightens the characters within the dial. Selecting either opens the same entry. | Switch directly between all three entries. Confirm that the pointer moves, the ASCII light stays on the dial, and the advisory is available immediately. |
-| Arena | Rise over the causeway to show a sunken arena, concentric tiers, pennants, and a firelit central disc. | Selecting a fire highlights its result. The team name links to the existing team record. | The angle and silhouette visibly differ from the archive. Verify rank and event associations with and without motion. |
+| Arena | Rise over the causeway to show a sunken arena, concentric tiers, pennants, and a firelit central disc. | Selecting a fire highlights its HTB CTF category. | The angle and silhouette visibly differ from the archive. Verify category and flag totals with and without motion. |
 | Workshop | Approach the machinery from the side. Use meshing wheels, shafts and warm light. | Selecting a gear opens ContextForge, FROSTBite or LuaToolsLinux. The remaining projects are grouped in More projects. | Each entry opens by touch and keyboard and shows a source or package link. |
 | Summit | Pass the dish and pull the camera up to look back along the entire route. | The four labeled map lights link back to the earlier sections. The final reading area contains GitHub and LinkedIn links. | The route fits the frame and reads in both orientations. Direct navigation to Contact still works. |
 
@@ -28,7 +28,7 @@ The existing five locations share a fixed diagonal angle and nearly identical sc
 ## 4. Put useful material in the rooms
 
 - Keep the supplied research identifiers and public links. Reuse known topic labels from the workspace. Add dates where supported and leave unknown dates open for editing. No invented disclosures.
-- Show three team results from the 2026 season. List the solo TryHackMe finish in Competition highlights.
+- Show personal HTB CTF totals and the three most played categories. List the solo TryHackMe finish in Competition highlights.
 - Keep project descriptions and source links together. Omit simulated controls.
 - Keep the text and public URLs in index.html. Keep sound independent of the graphics renderer.
 
@@ -48,7 +48,7 @@ Retain native anchors, Shift + wheel, + / −, 0 and P. Provide a visible motion
 
 The wide contact shot originally left an expanse of water between two small links and the island. At 1919 × 962, the revised camera looks across the route diagonally. The gate appears near the middle of the frame and the dish fills the lower right. For phones the camera moves behind the island, and the playback controls share the header so the expanded text remains clear.
 
-The competition dates link to [Nullcon Goa HackIM](https://ctftime.org/event/3066/), [RITSEC CTF](https://ctftime.org/event/3096/) and [Platypwn](https://ctftime.org/event/3082/). The existing portfolio supplies the ranks and research identifiers.
+Use personal CTF profile figures and individual contributions in the arena.
 
 See [the editing guide](../README.md) for the file map and the commands to run the browser checks or regenerate the static fallback frames.
 
