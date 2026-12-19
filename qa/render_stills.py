@@ -15,7 +15,7 @@ def render():
     with serve(None) as url, sync_playwright() as driver:
         browser = launch(driver, args.executable, False)
         try:
-            for fmt, width, height in [('wide',1440,900), ('phone',430,910)]:
+            for fmt, width, height in [('wide',1440,900), ('phone',608,968)]:
                 page = browser.new_page(reduced_motion='reduce', viewport={'width':width,'height':height})
                 page.goto(url)
                 page.evaluate("""async () => {

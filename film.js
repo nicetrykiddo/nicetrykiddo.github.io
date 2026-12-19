@@ -8,9 +8,11 @@
       artifactCards.find((card) => card.dataset.artifact === id) ||
       document.getElementById(id)?.closest('details');
     if (linked) {
+      const archive = linked.parentElement.closest('details');
+      if (archive) archive.open = true;
       linked.open = true;
       if (linked.matches('[data-artifact]')) {
-        requestAnimationFrame(() => linked.closest('.beat').scrollIntoView());
+        requestAnimationFrame(() => (archive ? linked : linked.closest('.beat')).scrollIntoView());
       }
     }
   }
@@ -36,8 +38,11 @@
   const pulse = { x: 0, y: 0, age: 1 };
   const state = { angle: 0, lens: 0, gear: 0, visits: new Set(), fires: [0, 0, 0], light, pulse };
   let lightUntil = 0;
-  const cases = artifactCards.filter((item) => item.getAttribute('name') === 'advisory');
-  const projects = artifactCards.filter((item) => item.getAttribute('name') === 'source');
+  // Bind the ring, fires and gears by their physical positions, independent of reading order.
+  const cards = (...ids) => ids.map((id) => artifactCards.find((item) => item.dataset.artifact === id));
+  const cases = cards('jenkins', 'gitea', 'librenms');
+  const events = cards('gauntlet', 'apocalypse', 'terrier');
+  const projects = cards('sinusoid', 'frostbite', 'nxs');
   let selection = -1,
     machine = -1;
   function readSelection() {
@@ -49,14 +54,14 @@
   let clock = 0;
   const motion = document.querySelector('.motion-toggle');
   const nav = [...document.querySelectorAll('.chapters a')];
-  const audio = { progress: -1, time: 0 };
+  const audio = { progress: -1 };
   const audioUpdate = new CustomEvent('odyssey-mix', { detail: audio });
   function reportProgress(progress) {
     const current = Math.round(progress);
     if ((failed || reduced.matches) && poster.dataset.chapter !== String(current)) {
       poster.dataset.chapter = String(current);
-      mobilePoster.srcset = './art/stills/phone-' + current + '.webp';
-      poster.src = './art/stills/wide-' + current + '.webp';
+      mobilePoster.srcset = './art/stills/phone-' + current + '.webp?v=2';
+      poster.src = './art/stills/wide-' + current + '.webp?v=2';
     }
     if (current !== audio.current) {
       audio.current = current;
@@ -66,9 +71,8 @@
         else link.removeAttribute('aria-current');
       });
     }
-    if (audio.progress === progress && Math.abs(audio.time - clock) < 0.11) return;
+    if (audio.progress === progress) return;
     audio.progress = progress;
-    audio.time = clock;
     film.dispatchEvent(audioUpdate);
   }
   const root = document.documentElement;
@@ -153,7 +157,10 @@
     clock += Math.min(elapsed, 92) / 1000;
     const entry = landmarks.index(1, selection);
     const project = landmarks.index(3, machine);
-    const result = landmarks.index(2);
+    const result = landmarks.index(
+      2,
+      events.findIndex((item) => item.open),
+    );
     for (let i = 0; i < state.fires.length; i++)
       state.fires[i] += ((result === i ? 1 : 0) - state.fires[i]) * speed;
     state.lens += ((entry >= 0 ? 1 : 0) - state.lens) * Math.min(1, speed * 1.94);
@@ -223,7 +230,7 @@
         smoothWheel: true,
         syncTouch: false,
         lerp: 0.093,
-        wheelMultiplier: 0.92,
+        wheelMultiplier: 0.6,
         anchors: false,
         stopInertiaOnNavigate: true,
         virtualScroll: ({ event }) => !event.shiftKey,
@@ -257,14 +264,14 @@
       }
       let controls;
       [worldModule, lenisModule, controls, glide] = await Promise.all([
-        import('./expedition.js?v=odyssey-8'),
+        import('./expedition.js?v=odyssey-10'),
         import('./vendor/lenis.min.js').catch(() => undefined),
-        import('./landmarks.js?v=odyssey-8'),
-        import('./glide.js?v=odyssey-8'),
+        import('./landmarks.js?v=odyssey-10'),
+        import('./glide.js?v=odyssey-10'),
       ]);
       if (failed || suspended || reduced.matches) return;
       world = worldModule.createExpedition(canvas, context);
-      landmarks = controls.createLandmarks(stage, cases, projects, nav);
+      landmarks = controls.createLandmarks(stage, cases, events, projects, nav);
       startScroll();
       request();
     } catch (error) {

@@ -128,7 +128,7 @@ function hawkmoth() {
     moth.rotateZ(-0.44 * cos(slow) + 0.16 * sin(slow * 3.1));
     moth.rotateX(0.44 + 0.21 * sin(t * 1.82));
     moth.rotateY(0.38 * sin(slow * 0.75));
-    moth.scale.setScalar(0.34 + 0.09 * smoothstep(progress, 0.1, 1));
+    moth.scale.setScalar(0.56 - 0.13 * smoothstep(progress, 0, 0.42));
   }
   return { moth, fly };
 }
