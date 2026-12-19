@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.min.js';
 
-import { addSky, printMaterial } from './atmosphere.js?v=odyssey-10';
-import { inhabitants } from './flight.js?v=odyssey-10';
+import { addSky, printMaterial } from './atmosphere.js?v=odyssey-8';
+import { inhabitants } from './flight.js?v=odyssey-8';
 
 const { lerp, smoothstep } = THREE.MathUtils;
 const chapters = [
@@ -67,7 +67,9 @@ function glyphAtlas() {
   context.textBaseline = 'middle';
   [...alphabet].forEach((glyph, index) => context.fillText(glyph, ((index + 0.5) * cell) / 1.3, cell * 0.51));
   const texture = new THREE.CanvasTexture(canvas);
+  texture.minFilter = THREE.LinearFilter;
   texture.magFilter = THREE.LinearFilter;
+  texture.generateMipmaps = false;
   return { texture, count: alphabet.length };
 }
 
@@ -121,18 +123,15 @@ function buildWorld() {
       float glow=lightAt(vec3(-1.,2.28,33.72),f)+lightAt(vec3(3.65,2.28,33.72),f)
         +lightAt(vec3(4.6,4.,12.),f)+lightAt(vec3(-1.5,3.8,-6.),f)
         +lightAt(vec3(2.3,5.4,-23.),f);
-      vec3 lampDelta=vec3(abs(p.x-1.3)-2.03,p.y-1.44,p.z-40.85);
-      lampDelta.z-=clamp(round(lampDelta.z/3.75),-1.,1.)*3.75;
-      glow+=.28/(.35+dot(lampDelta,lampDelta));
-      float flutter=1.+.051*sin(clock*3.1)+.022*sin(clock*6.7);
+      float flutter=1.+.079*sin(clock*6.3)+.044*sin(clock*10.7);
       float wet=.73+.22*sin(p.x*17.+p.y*19.+p.z*23.)*sin(p.y*31.-p.x*9.);
-      vec3 indirect=vec3(.115,.22,.31)*(.59+f.y*.32);
-      vec3 illumination=indirect+vec3(.46,.89,1.06)*side*(.76+storm*.54)
+      vec3 indirect=vec3(.19,.22,.39)*(.59+f.y*.32);
+      vec3 illumination=indirect+vec3(.55,.72,1.07)*side*(.76+storm*.54)
         +vec3(3.5,1.30,.35)*glow*flutter;
       diffuseColor.rgb*=illumination*(wet+.14)*(1.+retreat*.84);
       float fog=smoothstep(6.,51.,d)*(1.-retreat*.88);
       float vapor=.53+.32*sin(.48*p.x+.4*p.y+clock*.37)+.14*sin(.93*p.z-clock*.27);
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.046,.123,.163)*(.7+vapor*.48),fog*.98);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.071,.092,.165)*(.7+vapor*.48),fog*.98);
     `,
       );
   }
@@ -371,7 +370,7 @@ function buildWorld() {
   {
     const [x, y, z] = chapters[0];
     paving(x, y + 0.19, z, 11, 13);
-    paving(x, y + 0.11, z + 12.25, 5, 17);
+    paving(x, y + 0.11, z + 9.4, 5, 11);
     for (const side of [-1, 1]) {
       const tx = x + side * 4.57;
       const h = side < 0 ? 7.61 : 6.49;
@@ -385,16 +384,9 @@ function buildWorld() {
         block('bone', x + side * 2.92, y + 1.07 * i + 0.35, z + 3, 0.87, 0.18, 1.72);
         add(pillar, 'stone', x + side * 2.92, y + 1.07 * i + 0.79, z + 3.66, 0.5, 1.15, 0.52);
       }
-      for (let i = 0; i < 10; i++) {
+      for (let i = 0; i < 7; i++) {
         block('stone', x + side * 2.03, y + 0.29, z + 5.31 + i * 1.24, 0.44, 0.65, 0.99);
         block('bone', x + side * 2.03, y + 0.68, z + 5.31 + i * 1.24, 0.58, 0.15, 1.23);
-      }
-      // Pools of warm light lead from the bridge to the arch.
-      for (const distance of [8.1, 11.85, 15.6]) {
-        const postX = x + side * 2.03;
-        block('bronze', postX, y + 0.81, z + distance, 0.38, 0.14, 0.38);
-        block('lit', postX, y + 1.04, z + distance, 0.19, 0.32, 0.19);
-        add(needles, 'bronze', postX, y + 1.33, z + distance, 0.44, 0.29, 0.44, 0.78);
       }
       add(needles, 'roof', tx, y + h + 1.37, z + 3, 3.28, 3.44, 3.28, 0.39);
       add(pillar, 'brass', tx, y + h + 3.25, z + 3, 0.09, 2.16, 0.09);
@@ -653,11 +645,6 @@ function buildWorld() {
   const emberCoordinates = [];
   for (let i = 0; i < 560; i++)
     emberCoordinates.push(-18 + random() * 40, 0.8 + random() * 7.3, 42 - random() * 99);
-  // Fireflies along the edges of the approach, behind the nearest lanterns.
-  for (let i = 0; i < 115; i++) {
-    const side = i % 2 ? 1 : -1;
-    emberCoordinates.push(1.3 + side * (1.4 + random() * 6), 0.9 + random() ** 2 * 5.5, 34 + random() * 7);
-  }
   const motes = new THREE.BufferGeometry();
   motes.setAttribute('position', new THREE.Float32BufferAttribute(emberCoordinates, 3));
   const atmosphere = new THREE.ShaderMaterial({
@@ -665,17 +652,17 @@ function buildWorld() {
     vertexShader: `uniform float time,density; varying float strength;
       void main() {
         vec3 p=position;
-        float beat=time*.31+p.x*2.1+p.z*.61;
+        float beat=time*.49+p.x*2.1+p.z*.61;
         p.x+=.84*sin(beat);
         p.z+=.58*cos(beat*.89);
         p.y+=.48*sin(beat*1.44);
-        strength = .15 + .85 * max(0., sin(beat*.8));
+        strength = .34 + .66 * max(0., sin(beat*.8));
         gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
-        gl_PointSize=(5.+5.*strength)*density;
+        gl_PointSize=(4.+2.*strength)*density;
       }`,
     fragmentShader: `varying float strength;
       void main(){ float glow=1.-smoothstep(.08,.5,length(gl_PointCoord-.5));
-        gl_FragColor=vec4(1.,.64,.18,glow*strength*.88); }`,
+        gl_FragColor=vec4(1.,.69,.28,glow*strength*.61); }`,
     transparent: true,
     depthWrite: false,
   });
@@ -703,12 +690,12 @@ function buildWorld() {
     clock.value = time;
     retreat.value = far;
     const cycle = (time + 17) % 39;
-    storm.value = 0.34 * Math.exp(-Math.pow((cycle - 22) / 2.3, 2));
+    storm.value = Math.exp(-Math.pow((cycle - 22) / 0.58, 2));
     water.material.uniforms.time.value = time;
     atmosphere.uniforms.time.value = time;
-    spindle.rotation.set(0.44 + 0.19 * Math.sin(time * 0.66), time * 0.25, 0.37);
+    spindle.rotation.set(0.44 + 0.19 * Math.sin(time * 0.66), time * 0.44, 0.37);
     pointer.rotation.z = angle;
-    for (const { group, turn } of gears) group.rotation.z = turn * (time * 0.13 + gear);
+    for (const { group, turn } of gears) group.rotation.z = turn * (time * 0.21 + gear);
     life.update(progress, time, camera, cursor);
     for (let i = 0; i < beacons.length; i++) {
       const beacon = beacons[i];
@@ -752,7 +739,7 @@ export function createExpedition(canvas, context) {
   const path = (points) => new THREE.CatmullRomCurve3(points.map((xyz) => new THREE.Vector3(...xyz)));
   // Two keyframes per section. The final pair looks back from the summit.
   const travel = path([
-    [-0.38, 3.04, 49.2],
+    [-1.25, 3.14, 43.86],
     [1.21, 2.51, 31.5],
     [4.6, 4.12, 20.66],
     [7.7, 11.1, 11.5],
@@ -763,7 +750,7 @@ export function createExpedition(canvas, context) {
     [38, 40, -58],
   ]);
   const sight = path([
-    [1.3, 4.96, 31.9],
+    [1.3, 3.42, 31.9],
     [2.91, 3.27, 21.2],
     [4.6, 4.29, 12],
     [2.77, 4.1, 3.2],
@@ -835,8 +822,8 @@ export function createExpedition(canvas, context) {
     camera.aspect = aspect;
     camera.fov = lerp(47 + 26 * narrow, lerp(49, 39, wide) + 16 * narrow, far);
     camera.zoom = magnification;
-    aim.x += pointer.x * 0.22;
-    aim.y += pointer.y * 0.2;
+    aim.x += pointer.x * 0.3;
+    aim.y += pointer.y * 0.27;
     camera.lookAt(aim);
     camera.updateProjectionMatrix();
     camera.projectionMatrix.elements[8] = -offset;
@@ -851,7 +838,7 @@ export function createExpedition(canvas, context) {
     }
     world.particleScale.value = Math.max(0.64, previousQuality) * (1 - 0.86 * far);
     u.overview.value = far;
-    u.weather.value = (0.14 + 0.6 * Math.pow(Math.cos(progress * Math.PI * 0.5), 2)) * (1 - far);
+    u.weather.value = (0.18 + 0.75 * Math.pow(Math.cos(progress * Math.PI * 0.5), 2)) * (1 - far);
     const radius = (2.08 * state.lens * (1 - smoothstep(Math.abs(progress - 1), 0.07, 0.31))) / span;
     project(world.astrolabe, u.lens, radius);
     project(world.moth, u.lamp, 0.81 * (1 - far));

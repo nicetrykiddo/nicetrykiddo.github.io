@@ -314,7 +314,7 @@ class Suite:
     def interactions(self):
         with self.page(width=390, height=844, has_touch=True, is_mobile=True) as page:
             page.goto(self.url)
-            expect(page.locator('.identity')).to_have_text('Garv')
+            expect(page.locator('.identity')).to_have_text('nicetrykiddo')
             expect(page.locator(CANVAS)).to_have_attribute('data-scene', 'expedition')
             page.locator('.opening a[href="#research"]').tap()
             expect(page).to_have_url(self.url+'#research')
@@ -323,7 +323,7 @@ class Suite:
             trigger.scroll_into_view_if_needed()
             trigger.tap()
             expect(card).to_have_js_property('open', True)
-            expect(card.locator('..').locator('a[href*="GHSA-wxcq-p34j-7cjj"]')).to_be_visible()
+            expect(card.locator('a[href*="GHSA-wxcq-p34j-7cjj"]')).to_be_visible()
             trigger.press('Space')
             expect(card).to_have_js_property('open', False)
 
@@ -362,20 +362,19 @@ class Suite:
                        reduced_motion='no-preference' if no_js else 'reduce') as page:
             page.goto(self.url)
             expect(page.locator('h1')).to_be_visible()
-            expect(page.get_by_role('heading', name='Garv', exact=True)).to_be_visible()
+            expect(page.get_by_role('heading', name='nicetrykiddo', exact=True)).to_be_visible()
             body=page.locator('body').inner_text()
             assert 'movrax60' in body.lower()
             self.shot(page,'fallback-no-js' if no_js else 'fallback-reduced-motion')
             for cve, domain in zip(CVE_NAMES,('jenkins.io','github.com/go-gitea','cve.org')):
-                credit=page.locator(f'#research .credit[href*="{domain}"]')
+                credit=page.locator(f'details[data-artifact] a[href*="{domain}"]')
                 expect(credit).to_have_count(1)
-                expect(credit).to_be_visible()
-                expect(credit).to_have_text(cve)
-                item=credit.locator('..').locator('details')
+                item=credit.locator('xpath=ancestor::details[1]')
                 trigger = item.locator('summary')
                 trigger.focus()
                 page.keyboard.press('Enter')
                 expect(item).to_have_js_property('open', True)
+                expect(item).to_contain_text(cve)
                 expect(credit).to_be_visible()
                 page.keyboard.press('Space')
                 expect(item).to_have_js_property('open', False)
@@ -447,7 +446,6 @@ class Suite:
                 }"""), fail
                 card=page.locator('details[data-artifact="contextforge"]')
                 if fail=='script':
-                    page.locator('#more-projects > summary').press('Enter')
                     card.locator('summary').press('Enter')
                 expect(card).to_have_js_property('open', True)
                 expect(card.get_by_role('link',name='ContextForge Source')).to_be_visible()
@@ -470,26 +468,17 @@ class Suite:
             with self.page(width=width,height=height) as page:
                 page.goto(self.url)
                 settled(page)
-                expect(page.get_by_role('heading',name='Garv',exact=True)).to_be_visible()
+                expect(page.get_by_role('heading',name='nicetrykiddo',exact=True)).to_be_visible()
                 expect(page.locator('main button:not(.landmark), .sound-credit')).to_have_count(0)
-                expect(page.locator('.opening .identity-role')).to_contain_text('Offensive security')
-                expect(page.locator('.opening .intro')).to_contain_text('three published CVEs')
-                expect(page.locator('.opening .intro')).to_contain_text('10,000')
-                expect(page.locator('#labs')).to_contain_text('Windows')
-                expect(page.locator('.home span')).to_have_text('nicetrykiddo')
-                expect(page.locator('#contact a[href*="linkedin.com"]')).to_be_visible()
-                expect(page.locator('a[href="./Garv-Resume.pdf"]')).to_have_count(2)
-                pdf = page.request.get(urljoin(self.url, 'Garv-Resume.pdf'))
-                assert pdf.ok and pdf.body().startswith(b'%PDF-')
-                expect(page.locator('#contact a')).to_have_count(5)
-                team=page.locator('#arena .section-note a')
+                expect(page.locator('.opening .identity-role')).to_contain_text('Garv')
+                expect(page.locator('.opening .intro')).to_contain_text('Windows and Linux')
+                expect(page.locator('#contact a')).to_have_count(2)
+                team=page.locator('#arena-title a')
                 expect(team).to_have_text('movrax60')
                 expect(team).to_have_css('text-transform','none')
-                families = ['JetBrains Mono', 'Newsreader', 'DM Sans']
-                for family in families:
-                    assert page.evaluate("""name => [...document.fonts].some(
-                        f=>f.family.includes(name) && f.status==='loaded'
-                    )""", family), f'self-hosted {family} did not load'
+                assert page.evaluate("""() => [...document.fonts].some(
+                    f=>f.family.includes('JetBrains Mono') && f.status==='loaded'
+                )"""), 'self-hosted JetBrains Mono did not load'
                 text=page.locator('main').evaluate("""main=>{
                   const walker=document.createTreeWalker(main,NodeFilter.SHOW_TEXT);
                   const r=document.createRange();
@@ -507,11 +496,11 @@ class Suite:
                   return text;
                 }""")
                 assert text, 'missing visible portfolio labels'
-                small=[word for word,size,font in text if size<15 or not any(family in font for family in families)]
+                small=[word for word,size,font in text if size<15 or 'JetBrains Mono' not in font]
                 assert not small, (width,small)
                 for label in ('the edge','follow the signal','selected builds','team on ctftime'):
                     assert not any(label in word.lower() for word,*_ in text), f'old explanatory copy: {label}'
-                no_overflow(page,f'portfolio labels at {width}px')
+                no_overflow(page,f'mono labels at {width}px')
 
     def zoom(self):
         with self.page() as page:
@@ -635,14 +624,14 @@ class Suite:
             page.goto(self.url + '#research')
             canvas = page.locator(CANVAS)
             expect(canvas).to_have_attribute('data-stage', 'boundary')
-            for item, angle in (('jenkins', .628), ('exhibit-gitea', 0), ('librenms', -.628)):
+            for item, angle in (('exhibit-gitea', .628), ('jenkins', 0), ('librenms', -.628)):
                 page.locator('#' + item + ' summary').click()
                 page.wait_for_function("""a => {
                     const state = document.querySelector('canvas').dataset;
                     return Number(state.lens) >= .95 && Math.abs(Number(state.angle) - a) < .04;
                 }""", arg=angle)
                 expect(page.locator('#research details[open]')).to_have_count(1)
-                expect(page.locator('#research details[open] + .credit')).to_be_visible()
+                expect(page.locator('#research details[open] a')).to_be_visible()
             page.locator('#librenms summary').press('Space')
             page.wait_for_function("Number(document.querySelector('canvas').dataset.lens)<.05")
             page.locator('.motion-toggle').click()
@@ -669,19 +658,16 @@ class Suite:
                 expect(page.locator('#projects :is(form, input, select, button, output, .example)')).to_have_count(0)
                 for project, repo in (('frostbite', 'FrostBite'), ('exhibit-contextforge', 'contextforge'),
                                       ('luatools', 'LuaToolsLinux')):
-                    if project == 'exhibit-contextforge':
-                        activate('#more-projects > summary')
                     activate(f'#{project} summary')
                     source = page.locator(f'#{project} a')
                     expect(source).to_be_visible()
                     expect(source).to_have_attribute('href', f'https://github.com/nicetrykiddo/{repo}')
                     no_overflow(page, project)
-                activate('.current a')
-                expect(page.locator('#behind')).to_have_js_property('open',True)
-                expect(page.locator('#field-notes')).to_have_js_property('open',False)
-                activate('#field-notes summary')
-                expect(page.locator('#field-notes')).to_have_js_property('open',True)
-                no_overflow(page,'notes')
+                expect(page.locator('#field-notes, #behind, a[href="#behind"], .availability')).to_have_count(0)
+                activate('#finishes summary')
+                expect(page.locator('#finishes')).to_contain_text('Love at First Breach 2026')
+                expect(page.locator('#finishes')).to_contain_text('10th competing solo')
+                no_overflow(page,'competition highlights')
                 activate('.home')
                 page.wait_for_function('scrollY < 3')
 
@@ -706,9 +692,9 @@ class Suite:
                     page.mouse.move(40, 705)
                     page.wait_for_function("Number(document.querySelector('canvas').dataset.lens)<.05")
                     marks.nth(0).hover()
-                    expect(page.locator('#jenkins summary.is-lit')).to_have_count(1)
+                    expect(page.locator('#exhibit-gitea summary.is-lit')).to_have_count(1)
                 activate(marks.first)
-                expect(page.locator('#jenkins')).to_have_js_property('open',True)
+                expect(page.locator('#exhibit-gitea')).to_have_js_property('open',True)
                 expect(marks.first).to_have_attribute('aria-expanded', 'true')
                 page.wait_for_function("Number(document.querySelector('canvas').dataset.lens)>.95")
                 if not mobile:
@@ -723,10 +709,10 @@ class Suite:
                 expect(page.locator('#research details[open]')).to_have_count(0)
                 self.scene_point(page,'arena')
                 activate(marks.nth(1))
-                expect(marks.nth(1)).to_have_attribute('aria-expanded','true')
-                expect(page.locator('.results .is-lit')).to_contain_text('Cyber Apocalypse')
+                expect(marks.nth(1)).to_have_attribute('aria-pressed','true')
+                expect(page.locator('.results .is-lit')).to_contain_text('RITSEC')
                 activate(marks.nth(1))
-                expect(marks.nth(1)).to_have_attribute('aria-expanded','false')
+                expect(marks.nth(1)).to_have_attribute('aria-pressed','false')
                 self.scene_point(page,'checkpoint')
                 activate(marks.nth(1))
                 expect(page.locator('#frostbite')).to_have_js_property('open',True)
@@ -741,7 +727,7 @@ class Suite:
                 expect(canvas).to_have_attribute('data-stage', 'boundary')
                 expect(page.locator('.sound-toggle')).to_be_visible()
                 marks.nth(1).press('Enter')
-                expect(page.locator('#exhibit-gitea')).to_have_js_property('open',True)
+                expect(page.locator('#jenkins')).to_have_js_property('open',True)
                 page.keyboard.press('p')
                 expect(marks).to_have_count(0)
                 no_overflow(page, 'interactive scene')
@@ -792,12 +778,12 @@ class Suite:
             ('interactive ASCII landmarks with hover, taps, navigation and keyboard', self.landmarks),
             ('gentle scroll settling, escape, reversal and native touch swipe', self.settling),
             ('archive lens, three pointer positions, visual pause and navigation', self.archive),
-            ('project links, notes and return to gate on phone and desktop', self.workshop),
+            ('project links, solo result and return to gate on phone and desktop', self.workshop),
             ('single-page layout across 10 widths, zoom reflow, optional 2 WCAG audits', self.layout),
             ('continuous desktop observatory, reverse, native wheel', lambda: self.film(False)),
             ('continuous phone observatory, reverse, 320px touch', lambda: self.film(True)),
             ('idle and pointer motion on real canvas pixels, and manual pause', self.living_plate),
-            ('readable portfolio copy and actual font loading', self.compact_copy),
+            ('compact monospace labels and actual font loading', self.compact_copy),
             ('zoom and pause shortcuts over full-screen artwork', self.zoom),
             ('default-on score, gesture unlock, loop, cues and mute on mouse, touch and keyboard', self.audio),
             ('research entry, four deep links, native Home, and keyboard skip', self.anchors),

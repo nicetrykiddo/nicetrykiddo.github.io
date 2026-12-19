@@ -32,22 +32,22 @@ export function addSky(scene, clock, storm) {
         vec3 d = normalize(direction);
         vec2 uv = vec2(atan(d.x,-d.z), d.y);
         float h = max(d.y,0.);
-        float r = length(d-normalize(vec3(.101,.323,-1.0)));
-        vec3 col = mix(vec3(.075,.152,.214),vec3(.003,.007,.02),smoothstep(0.,.57,h));
-        float haze = cloud(uv*vec2(6,24)+vec2(.007*time,1.))
-                   + cloud(uv*vec2(15,58)+vec2(.013*time,5.))*.4;
-        col += (vec3(.016,.03,.051)+storm*vec3(.1,.124,.15))*haze;
+        float r = length(d-normalize(vec3(.44,.34,-1.0)));
+        vec3 col = mix(vec3(.157,.185,.298),vec3(.006,.009,.033),smoothstep(0.,.57,h));
+        float haze = cloud(uv*vec2(6,24)+vec2(.018*time,1.))
+                   + cloud(uv*vec2(15,58)+vec2(.03*time,5.))*.4;
+        col += (vec3(.051,.025,.07)+storm*vec3(.1,.124,.15))*haze;
         vec2 p = uv*166.;
         col += step(.986,hash(floor(p))) * (1.-smoothstep(.0,.16,length(fract(p)-.5))) * .52;
-        col += vec3(.14,.31,.38)*exp(-r*6.8);
-        col += vec3(.22,.27,.31)*exp(-abs(r-.103)*40.);
-        col += vec3(.76,.68,.43)*(1.-smoothstep(.099,.103,r))*(1.-.44*cloud(uv*54.));
-        col *= 1.-.42*smoothstep(.68,1.23,haze);
+        col += vec3(.19,.21,.26)*exp(-r*6.);
+        col += vec3(.21,.22,.23)*exp(-abs(r-.097)*37.);
+        col += vec3(.61,.62,.54)*(1.-smoothstep(.096,.098,r))*(1.-.17*cloud(uv*48.));
+        col *= 1.-.61*smoothstep(.68,1.23,haze);
         for(int i=0;i<3;i++){
           float a = float(i);
           float x = uv.x * (6.+a*4.)+a*51.;
           float ridge = .042-.055*a + .14*cloud(vec2(x,5.)) + .056*cloud(vec2(x*4.,2.)) + .017*hash(vec2(floor(x*53.),.0));
-          col = mix(col,vec3(.054,.129,.157)*(1.-a*.37),1.-smoothstep(ridge,ridge+.002,h));
+          col = mix(col,vec3(.092,.098,.167)*(1.-a*.37),1.-smoothstep(ridge,ridge+.002,h));
         }
         gl_FragColor=vec4(col,1.);
       }`,
@@ -96,20 +96,18 @@ export function printMaterial(atlas, clock, storm) {
         vec2 ratio=vec2(size.x/size.y,1.);
         vec2 grid = uv * size / cell;
         vec2 center = (floor(grid)+.5) * cell / size;
-        // Average within each cell to keep thin edges steady as the camera moves.
-        vec2 tap = cell / size * .24;
-        vec3 scene = .25 * (texture2D(frame,center+tap).rgb + texture2D(frame,center-tap).rgb
-          + texture2D(frame,center+vec2(tap.x,-tap.y)).rgb + texture2D(frame,center-vec2(tap.x,-tap.y)).rgb);
+        // One sample per character. Even the weather, lens and pointer are printed as type.
+        vec3 scene = texture2D(frame, center).rgb;
         float grain = hash(floor(grid));
         vec2 p = center * ratio;
-        float fog = cloud(p*vec2(3.,12.)+vec2(time*.019,0.))*.64
-                  + cloud(p*vec2(8.,20.)+vec2(time*.028,.0))*.36;
+        float fog = cloud(p*vec2(3.,12.)+vec2(time*.038,0.))*.64
+                  + cloud(p*vec2(8.,20.)+vec2(time*.056,.0))*.36;
         float veil = smoothstep(.31,.85,fog)*exp(-abs(center.y-.37)*5.);
-        scene += vec3(.017,.051,.067)*veil*(1.-.78*overview);
-        scene += (streaks(p,5.)+streaks(p*1.54,7.))*.064*weather;
+        scene += vec3(.036,.044,.074)*veil*(1.-.78*overview);
+        scene += (streaks(p,11.)+streaks(p*1.54,14.))*.15*weather;
         scene += storm*weather*vec3(.038,.05,.072)*smoothstep(.35,.96,center.y);
         float aura = length((center-lamp.xy)*ratio);
-        scene += vec3(.63,.33,.104)*exp(-aura*26.)*lamp.z;
+        scene += vec3(.53,.205,.053)*exp(-aura*34.)*lamp.z;
 
         float rim = length((center-lens.xy)*ratio);
         float focus = (1.-smoothstep(lens.z-.048,lens.z+.008,rim))*smoothstep(.0,.05,lens.z);
@@ -122,18 +120,14 @@ export function printMaterial(atlas, clock, storm) {
         scene += vec3(.004,.009,.017)*focus + vec3(1.,.5,.17)*(.14*glow+.82*wave+.95*ring);
 
         float value = dot(scene,vec3(.23,.61,.16));
-        float index = floor(clamp(sqrt(value)*18.1+(grain-.5)*1.55+.4,0.,count-1.));
+        float index = floor(clamp(sqrt(value)*18.6+(grain-.5)*1.25+.36,0.,count-1.));
         vec2 letter = fract(grid);
-        // Explicit LOD keeps adjacent characters from bleeding across glyph boundaries.
-        float ink = textureLod(glyphs,vec2((index+letter.x)/count,letter.y),1.65).r;
-        vec3 paper = vec3(.0026,.0047,.0083);
+        float ink = texture2D(glyphs,vec2((index+letter.x)/count,letter.y)).r;
+        vec3 paper = vec3(.0027,.003,.0056);
         float vignette = 1.-.71*dot(center-.5,center-.5);
-        vec3 pigment = (scene*1.64 + vec3(.006,.038,.049)*smoothstep(.002,.13,value))
-                       * (.86+grain*.26) * (1.+overview*.42) * vignette;
-        pigment = mix(pigment,vec3(dot(pigment,vec3(.23,.61,.16))),.115);
+        vec3 pigment = (scene*1.94 + vec3(.02,.028,.052)*smoothstep(.002,.13,value))
+                       * (.78+grain*.4) * (1.+overview*.42) * vignette;
         pigment /= max(1., max(pigment.r,max(pigment.g,pigment.b)));
-        // Ease off the brightest highlights while preserving the unprinted gaps.
-        ink *= 1. - .34 * smoothstep(.45,1.,min(pigment.r,pigment.g));
         vec3 color = mix(paper, pigment, ink);
         gl_FragColor=vec4(color,1.);
         #include <colorspace_fragment>
