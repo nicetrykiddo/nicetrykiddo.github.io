@@ -472,7 +472,7 @@ class Suite:
                 expect(page.get_by_role('heading',name='nicetrykiddo',exact=True)).to_be_visible()
                 expect(page.locator('main button:not(.landmark), .sound-credit')).to_have_count(0)
                 expect(page.locator('.opening .identity-role')).to_contain_text('Garv')
-                expect(page.locator('.opening .intro')).to_contain_text('web and API security')
+                expect(page.locator('.opening .intro')).to_contain_text('currently learning Active Directory')
                 expect(page.locator('#contact a')).to_have_count(4)
                 expect(page.locator('#arena-title')).to_have_text('Competitions')
                 expect(page.locator('#htb-ctf-stats')).to_contain_text('119 flags and 48,100 points across seven events')

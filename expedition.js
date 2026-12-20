@@ -781,7 +781,9 @@ export function createExpedition(canvas, context) {
     width = w;
     height = h;
     previousQuality = quality;
-    const scale = Math.min(devicePixelRatio, 1.25, Math.sqrt(1560000 / (w * h)));
+    const fullScale = Math.min(devicePixelRatio, 1.25, Math.sqrt(1560000 / (w * h)));
+    // The ASCII pass also needs a budget. Keep the glyphs' CSS size as resolution drops.
+    const scale = Math.min(fullScale, Math.max(0.65, quality * 1.6));
     renderer.setPixelRatio(scale);
     renderer.setSize(w, h, false);
     renderer.getDrawingBufferSize(u.size.value);

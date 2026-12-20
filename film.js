@@ -57,8 +57,8 @@
     const current = Math.round(progress);
     if ((failed || reduced.matches || (suspended && !world)) && poster.dataset.chapter !== String(current)) {
       poster.dataset.chapter = String(current);
-      mobilePoster.srcset = './art/stills/phone-' + current + '.webp?v=3';
-      poster.src = './art/stills/wide-' + current + '.webp?v=3';
+      mobilePoster.srcset = './art/stills/phone-' + current + '.webp?v=' + (current === 0 ? 4 : 3);
+      poster.src = './art/stills/wide-' + current + '.webp?v=' + (current === 0 ? 4 : 3);
     }
     if (current !== audio.current) {
       audio.current = current;
@@ -140,8 +140,8 @@
     const elapsed = previous ? now - previous : 16;
     previous = now;
 
-    // Reduce the framebuffer after sustained load. CSS layout and camera timing stay at full rate.
-    if (elapsed > 22 && elapsed < 240) skippedFrames += 1;
+    // Reduce both render passes when frames consistently miss their budget.
+    if (elapsed > 24) skippedFrames += Math.min(4, elapsed / 32);
     else skippedFrames = Math.max(0, skippedFrames - 0.55);
     if (skippedFrames > 9 && quality > minimumQuality) {
       quality = Math.max(minimumQuality, quality * 0.81);
@@ -268,7 +268,7 @@
       }
       let controls;
       [worldModule, lenisModule, controls, glide] = await Promise.all([
-        import('./expedition.js?v=odyssey-16'),
+        import('./expedition.js?v=odyssey-17'),
         import('./vendor/lenis.min.js').catch(() => undefined),
         import('./landmarks.js?v=odyssey-15'),
         import('./glide.js?v=odyssey-8'),
