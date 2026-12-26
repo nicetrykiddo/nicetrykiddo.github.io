@@ -134,7 +134,7 @@
         <section class="beat opening" data-beat="moth" aria-labelledby="hero-title">
           <div class="beat-inner left">
             <h1 id="hero-title" class="identity">nicetrykiddo</h1>
-            <p class="identity-role">Garv · Security researcher · C|PENT</p>
+            <p class="identity-role">Garv · Security researcher · CPENT v2 · PT1</p>
             <p class="intro">
               I work on Active Directory, web and API security, Linux, reverse engineering, and pwn.
               I study computer science at NIIT University and captain movrax60.
@@ -142,7 +142,7 @@
             <div class="opening-actions">
               <a class="route-main" href="#research">View research</a>
               <a href="https://nicetrykiddo.movrax60.com/writeups/">Writeups</a>
-              <a href="./Garv-Resume.pdf?v=3">Résumé (PDF)</a>
+              <a href="./Garv-Resume.pdf?v=4">Résumé (PDF)</a>
             </div>
             <div class="profile">
               <details id="experience" name="profile">
@@ -151,10 +151,14 @@
                   <h3>Independent security researcher</h3>
                   <p class="record">2026 – present</p>
                   <p>
-                    I review open-source code and report security issues through authorized programs. I also test
-                    web and mobile apps through authorized bug bounty programs.
+                    I review open-source code and document affected versions, impact and suggested fixes for maintainers.
+                    I also test web and mobile apps for access control and privacy issues through authorized bug bounty programs.
                   </p>
                   <a href="https://app.intigriti.com/profile/nicetrykiddo">Intigriti · Critical Hit</a>
+                  <h3>Technical lead · siNUsoid</h3>
+                  <p class="record">February – November 2025</p>
+                  <p>After volunteering in 2024, I led a four-person team running NIIT University’s festival
+                    site for over 10,000 unique users. I managed code reviews, releases and production fixes.</p>
                   <h3>Campus leadership</h3>
                   <p>I taught small-group security classes at ciberNUtica. On the ENTENTE technical team,
                     I managed research abstract submissions and coordinated livestreams and projection.</p>
@@ -166,25 +170,26 @@
                   <h3>NIIT University · Neemrana, Rajasthan</h3>
                   <p>B.Tech in Computer Science and Engineering, expected May 2028.</p>
                   <h3>Certifications</h3>
-                  <p>C|PENT · EC-Council, August 2026</p>
+                  <p>Junior Penetration Tester (PT1) · TryHackMe, December 2026</p>
+                  <p>CPENT v2 · EC-Council, August 2026</p>
                   <a href="https://aspen.eccouncil.org/verify">EC-Council verification portal</a>
                   <p>kWAPTA · Knight Squad Academy</p>
                   <p>CWAPJ, CRTOM, CCEP · Red Team Leaders</p>
-                  <p>CCSC and CPPS</p>
+                  <p>CCSC and CPPS · Hack &amp; Fix Academy</p>
                 </div>
               </details>
               <details id="skills" name="profile">
                 <summary>Skills &amp; tools</summary>
                 <div class="dossier">
                   <h3>Systems and identity</h3>
-                  <p>Windows, Linux, Active Directory, Kerberos, PowerShell and Bash.</p>
+                  <p>Active Directory, Kerberos, NTLM, LDAP and SMB. I use BloodHound, Impacket and Certipy alongside PowerShell and Bash on Windows and Linux.</p>
                   <h3>Application security</h3>
                   <p>
-                    Source review, web and API testing, authentication and access control. I use Burp Suite and
-                    Postman, and have also worked through mobile, AWS, CI/CD and LLM security labs.
+                    I review source code and test authentication, access controls and business logic in web apps
+                    and REST and GraphQL APIs. I use Burp Suite and Postman for APIs, and Frida and JADX for Android.
                   </p>
                   <h3>Development</h3>
-                  <p>Python, Rust, JavaScript, TypeScript, Java, SQL and Git.</p>
+                  <p>Python, TypeScript, JavaScript, Go, Rust, Java, C# and SQL. I use pytest, Vitest and GitHub Actions for automated testing.</p>
                 </div>
               </details>
             </div>
@@ -216,9 +221,8 @@
                   <summary>Jenkins</summary>
                   <div class="dossier">
                     <p>
-                      The Generic Webhook Trigger plugin starts builds when external services send events. I reported an
-                      availability issue that could disrupt webhook requests without authentication. The fix shipped
-                      in version 2.5.0.
+                      I reported an unauthenticated denial of service in the Jenkins Generic Webhook Trigger
+                      plugin. The fix shipped in version 2.5.0.
                     </p>
                     <p class="record">CVE-2026-148502 · <time datetime="2026-12-09">9 Dec 2026</time></p>
                     <a
@@ -234,10 +238,8 @@
                   <summary>LibreNMS</summary>
                   <div class="dossier">
                     <p>
-                      LibreNMS displays network monitoring data. I reported an issue in its NFSen integration that
-                      exposed device traffic data outside a user’s permissions. That matters when operators share
-                      a monitoring installation and have access to different devices. The vendor record lists
-                      26.9.0 as unaffected.
+                      I reported a path traversal issue in the LibreNMS NFSen integration that let users see
+                      traffic graphs for devices outside their permissions. The vendor lists 26.9.0 as unaffected.
                     </p>
                     <p class="record">CVE-2026-109354 · <time datetime="2026-10-12">12 Oct 2026</time></p>
                     <a href="https://www.cve.org/CVERecord?id=CVE-2026-109354" aria-label="LibreNMS Advisory"
@@ -276,7 +278,7 @@
                   <p>Arctic Howl and Vaultfall were the two national wins. I placed 9th and 34th globally,
                     respectively. In Dune Phantom I placed 2nd in India and 25th globally.</p>
                   <h3>HTB Global Ynov &amp; Love at First Breach</h3>
-                  <p>I solved 30 of 38 challenges at Ynov. Love at First Breach was designed for teams of two.</p>
+                  <p>I solved 30 of 38 challenges at Ynov against 70 other entries. I entered Love at First Breach solo in a two-person format and won a PT1 exam voucher.</p>
                   <h3>Indian Army Terrier Cyber Quest · 2026</h3>
                   <p>I was a top 10 finalist in the Bug Hunting category.</p>
                   <h3>Campus CTFs · 2026</h3>
@@ -301,14 +303,15 @@
                     I completed the Dante and Zephyr Pro Labs and the P.O.O. Mini Pro Lab. My recent practice
                     includes Active Directory and Linux.
                   </p>
-                  <p class="record">Profile stats · 12 Dec 2026</p>
+                  <p class="record">Hack The Box · 12 Dec 2026</p>
                   <p>
-                    Hack The Box Master, level 73. I completed 97 machines and 37 challenges. In Season 12 I
+                    Master rank, level 73. I completed 97 machines and 37 challenges. In Season 12 I
                     reached Holo tier, ranked 249th and collected 18 of 18 flags.
                   </p>
                   <a href="https://app.hackthebox.com/users/2573110">Hack The Box profile</a>
                   <p>
-                    TryHackMe top 2%, LEGEND rank. I completed Advent of Cyber 2025 and reached Sapphire league.
+                    In December 2026, I reached the top 1% on TryHackMe with a capability score of 90.
+                    I completed all eight objectives in Advent of Cyber 2026 Side Quest 10.
                   </p>
                   <a href="https://tryhackme.com/p/nicetrykiddo">TryHackMe profile</a>
                 </div>
@@ -324,11 +327,10 @@
                 <details id="sinusoid" name="source" data-artifact="sinusoid">
                   <summary>siNUsoid</summary>
                   <div class="dossier">
-                    <p>I led the four-person team behind NIIT University’s festival site, used by over 10,000
-                      people. I built registration and payments in the festival CRM and managed code review,
-                      production releases and fixes.</p>
+                    <p>I built account management, registration, payments and activity logs for the festival CRM.
+                      I tested sign-in and access controls before launch.</p>
                     <p class="record">Next.js · Node.js · Firebase</p>
-                    <p>I also built SinuScraper, a browser extension for sponsor research.</p>
+                    <p>I built SinuScraper to export sponsor contacts to CSV and JSON from Chrome. GitHub Actions runs the tests and packages each release.</p>
                     <a href="https://github.com/nicetrykiddo/sinu-scraper">SinuScraper source</a>
                   </div>
                 </details>
@@ -365,6 +367,14 @@
             <details id="more-projects" name="source">
               <summary>More projects</summary>
               <div class="dossier">
+                <h3>Jynx · TypeScript, Node.js and PostgreSQL</h3>
+                <p>I built a self-hosted Telegram assistant that resumes tasks after restarts.
+                  It runs generated code in a sandbox and only deploys the commit that passed tests.</p>
+                <a href="https://github.com/nicetrykiddo/jynx.js">Jynx source</a>
+                <h3>PassGuard · Python and Streamlit</h3>
+                <p>I built a local passphrase generator with optional breach checks and wrote 17 tests
+                  covering generation, input validation, privacy and API failures.</p>
+                <a href="https://github.com/nicetrykiddo/tasks/tree/main/week4">PassGuard source</a>
                 <details id="exhibit-contextforge" name="archive" data-artifact="contextforge">
                   <summary><span id="contextforge">ContextForge</span></summary>
                   <div class="dossier">
@@ -403,7 +413,7 @@
                 <h3>Abstruse v9 · Python</h3>
                 <p>I wrote CTF challenges and helped build and test the event’s submission system.</p>
                 <h3>nxs · Python</h3>
-                <p>A command-line tool for documenting credential capabilities across ten protocols.</p>
+                <p>My CLI combines results from ten protocols into a JSON report that separates successful sign-ins from the permissions granted to each account.</p>
                 <a href="https://pypi.org/project/nxsctl/">nxsctl on PyPI</a>
               </div>
             </details>
