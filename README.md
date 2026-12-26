@@ -14,7 +14,7 @@ Visit [the gate](http://127.0.0.1:43721/) or go straight to [the archive](http:/
 
 ## Editing the portfolio
 
-The page copy and public links live in [index.html](index.html). The résumé link opens [Garv-Resume.pdf](Garv-Resume.pdf), a public one-page copy without a personal email, phone number or credential IDs. Keep each section's ID and its matching navigation link when editing. The Gitea and ContextForge redirects preserve existing bookmarks.
+The page copy and public links live in [index.html](index.html). The résumé link opens [Garv-Resume.pdf](Garv-Resume.pdf), a public copy of the master résumé without a personal email, phone number or credential IDs. Keep each section's ID and its matching navigation link when editing. The Gitea and ContextForge redirects preserve existing bookmarks.
 
 | Area | What to change |
 | --- | --- |
